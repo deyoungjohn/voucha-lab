@@ -52,3 +52,8 @@ git -C voucha pull --ff-only
 - **Decision:** Keep `@voucha/core`'s Phase 1 data clients (`CoinGeckoSolanaClient` and `SolanaRpcFallbackClient`) free of heavy runtime dependencies by using Node's native `fetch` and `node:crypto` (for SHA-256 payload citations) plus direct Solana JSON-RPC calls. Include all 20 live-verified Solana launchpad `dex_id`s from `/networks/solana/dexes`.
 - **Rationale:** Zero dependency bloat, fast CI/sandbox installs (~6s), full offline testability via injectable `fetchFn`, and 100% alignment with CoinGecko's live Solana DEX index.
 - **Status:** Accepted.
+
+### ADR-007: Dual-Gate Verification Policy & 30-Day Default Window (2026-12-03)
+- **Decision:** Default `fetchWalletForensicData()` to a 30-day window (`29d 23h`) when `from`/`to` are omitted. In `evaluateDualGate()`, never grant `VERIFIED_COPYABLE` (`ALLOW`) unless `median_copy_window_sec` is observed within the trade window and `>= requiredMinCopyWindowSec`; wallets with positive all-time PnL and zero trades in window emit `HISTORICAL_PNL_OUTSIDE_WINDOW` and classify as `MIXED_PROVENANCE` (`BLOCK`). Anchor audit evidence with a deterministic canonical-JSON SHA-256 binary Merkle root (`evidence_merkle_root`).
+- **Rationale:** Prevents stale/historical wallets with unverified copyability from bypassing the copy-trade gate, while maximizing CoinGecko's 30-day query window.
+- **Status:** Accepted.

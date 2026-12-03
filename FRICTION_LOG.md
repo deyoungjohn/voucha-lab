@@ -50,3 +50,17 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Root Cause:** Bash `nullglob` only expands away patterns containing glob metacharacters (`*`, `?`, `[...]`); literal paths remain in the loop even when missing.
 - **Fix / Mitigation:** Added `[ -f "$f" ] || continue` guard at the top of both `for` loops in `fetch-voucha-bundles.sh`.
 - **Status:** Resolved.
+
+### FL-006: CoinGecko `/pnl` Is All-Time While `/transfers` and `/trades` Default to 7 Days (2026-12-03)
+- **Repo / Component:** `voucha` / `packages/core/src/coingecko-client.ts` & `dual-gate.ts`
+- **Symptom / Assumption:** Live smoke test on wallet `3FqnJwZ5r1bYWFfKnyU5Rh1C3ZYw77AS3gTGQ7tL8NMr` returned `totalRealizedPnlUsd: 960.33` (`tokenPnlCount: 7`) alongside `transfersCount: 0` and `tradesCount: 0`.
+- **Root Cause:** CoinGecko's `/pnl` endpoint reports all-time realized PnL, whereas `/transfers` and `/trades` default to only the most recent 7 days when `from`/`to` are omitted (max window 30 days).
+- **Fix / Mitigation:** Defaulted `fetchWalletForensicData()` to a 29d 23h (~30-day) lookback window when `from`/`to` are omitted, and added `HISTORICAL_PNL_OUTSIDE_WINDOW` diagnostic flag in `evaluateDualGate()` so wallets with no verifiable trade window cannot receive `VERIFIED_COPYABLE`.
+- **Status:** Resolved.
+
+### FL-007: `gh pr checks --watch` Exits Immediately Before GitHub Actions Registers Check Runs (2026-12-03)
+- **Repo / Component:** Local WSL automation / `apply-voucha-bundles.sh`
+- **Symptom / Assumption:** Running `gh pr checks "$BRANCH" --watch` right after `gh pr create` exited with `no checks reported on the '<branch>' branch`.
+- **Root Cause:** GitHub Actions takes several seconds after PR creation to register the workflow check run on the commit/PR.
+- **Fix / Mitigation:** Added `wait_and_watch_pr_checks` polling `gh pr view --json statusCheckRollup --jq '.statusCheckRollup | length'` every 5 seconds for up to 5 minutes (`300s`) before invoking `gh pr checks --watch --interval 5`.
+- **Status:** Resolved.
