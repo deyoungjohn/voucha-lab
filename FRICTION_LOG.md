@@ -64,3 +64,17 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Root Cause:** GitHub Actions takes several seconds after PR creation to register the workflow check run on the commit/PR.
 - **Fix / Mitigation:** Added `wait_and_watch_pr_checks` polling `gh pr view --json statusCheckRollup --jq '.statusCheckRollup | length'` every 5 seconds for up to 5 minutes (`300s`) before invoking `gh pr checks --watch --interval 5`.
 - **Status:** Resolved.
+
+### FL-008: `@solana/web3.js` `rpc-websockets` CJS `require()` Fails on ESM `uuid@13` in Node 18/20 (2026-12-03)
+- **Repo / Component:** `voucha` / `packages/solana` (`@solana/web3.js@^1.95.8`)
+- **Symptom / Assumption:** Importing `Keypair`/`PublicKey` from `@solana/web3.js` in Vitest threw `Error: require() of ES Module .../rpc-websockets/node_modules/uuid/dist-node/index.js from .../rpc-websockets/dist/index.cjs not supported`.
+- **Root Cause:** Transitive dependency `rpc-websockets` resolved `uuid@13` (pure ESM) from a CommonJS entry file (`index.cjs`), which fails on Node 18 and Node 20 without `--experimental-require-module`.
+- **Fix / Mitigation:** Added root `"overrides": { "uuid": "^9.0.1" }` in `voucha/package.json` and regenerated `package-lock.json`. All 33/33 tests across `@voucha/core`, `@voucha/mcp`, and `@voucha/solana` now pass cleanly on both Node 18 and Node 20.
+- **Status:** Resolved.
+
+### FL-009: `apply-voucha-bundles.sh` Aborted on Diverged Local `main` in `voucha` (2026-12-03)
+- **Repo / Component:** Local WSL automation / `apply-voucha-bundles.sh`
+- **Symptom / Assumption:** `git pull --ff-only origin main` failed with `fatal: Not possible to fast-forward` when local `main` had unpushed commits.
+- **Root Cause:** PR merges happen on GitHub `origin/main`, making `origin/main` canonical.
+- **Fix / Mitigation:** Switched `voucha` sync step to `git fetch origin main && git checkout main && git reset --hard origin/main`, and added auto-merge + worktree cleanup on CI pass.
+- **Status:** Resolved.

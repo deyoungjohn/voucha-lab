@@ -62,3 +62,8 @@ git -C voucha pull --ff-only
 - **Decision:** Build `@voucha/mcp` on the official `@modelcontextprotocol/sdk` (`McpServer` + `StdioServerTransport`) with `zod` input validation, exposing `voucha_audit_wallet`, `voucha_check_copy_gate`, and `voucha_verify_attestation`. Standardize the compact Solana Memo receipt format (`voucha:v1|<wallet>|<orpr>|<cw>|<verdict>|<ts>|<merkleRoot>|<hash16>`) across Phase 3 verification and Phase 4 Memo signing. Order CI steps as `build -> typecheck -> test` with `@voucha/core` compiled first so dependent workspaces resolve `.d.ts` declarations cleanly.
 - **Rationale:** Official MCP SDK ensures drop-in compatibility with Claude Desktop, Cursor, and autonomous agent harnesses; sharing one canonical Memo format eliminates Phase 3/4 drift.
 - **Status:** Accepted.
+
+### ADR-009: `@voucha/solana` Primitives & `uuid@^9.0.1` Override for Node 18/20 Compatibility (2026-12-03)
+- **Decision:** Package all Solana onchain primitives (Memo attestation builder/signer/verifier, Solana Actions/Blinks v2.2.1 GET/POST + `actions.json`, and Solana x402 `$0.01 USDC` payment gate with replay protection) inside `@voucha/solana` on `@solana/web3.js@^1.95.8`, with root `overrides.uuid = "^9.0.1"` to keep `rpc-websockets` compatible across Node 18 and Node 20.
+- **Rationale:** Keeps Next.js API routes and the copy-trade bot thin, reusable, and 100% unit-tested offline while remaining ready for devnet/mainnet-beta signing.
+- **Status:** Accepted.
