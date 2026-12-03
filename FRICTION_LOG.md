@@ -78,3 +78,17 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Root Cause:** PR merges happen on GitHub `origin/main`, making `origin/main` canonical.
 - **Fix / Mitigation:** Switched `voucha` sync step to `git fetch origin main && git checkout main && git reset --hard origin/main`, and added auto-merge + worktree cleanup on CI pass.
 - **Status:** Resolved.
+
+### FL-010: Next.js Client Component Transitive Import of `node:crypto` via `showcase.ts` (2026-12-03)
+- **Repo / Component:** `voucha` / `apps/web`
+- **Symptom / Assumption:** `next build` failed with `UnhandledSchemeError: Reading from "node:crypto"` when `"use client"` `VouchaDashboard.tsx` imported `SHOWCASE_PRESETS` from `src/lib/showcase.ts`.
+- **Root Cause:** `showcase.ts` also imported `@voucha/core` (which uses `node:crypto` for SHA-256 hashing), pulling Node built-ins into the client webpack bundle.
+- **Fix / Mitigation:** Extracted client-safe `SHOWCASE_PRESETS` into `apps/web/src/lib/presets.ts` (zero server imports). `next build` compiled cleanly (90.9 kB First Load JS).
+- **Status:** Resolved.
+
+### FL-011: `gh pr merge --delete-branch` Fails Inside Secondary Worktree Because `main` Is Checked Out in Primary Repo (2026-12-03)
+- **Repo / Component:** Local WSL automation / `apply-voucha-bundles.sh`
+- **Symptom / Assumption:** Running `gh pr merge "$BRANCH" --merge --delete-branch` while `cwd` was `$WT_PATH` merged the PR on GitHub but exited with `fatal: 'main' is already used by worktree at '/home/dell/Projects/voucha-lab/voucha'`.
+- **Root Cause:** `gh pr merge --delete-branch` attempts to run `git checkout main` in the current worktree after merging.
+- **Fix / Mitigation:** `cd "$VOUCHA_DIR"` and remove `$WT_PATH` BEFORE running `gh pr merge "$BRANCH" --merge --delete-branch` so `gh` runs directly in the primary repo where `main` is checked out.
+- **Status:** Resolved.

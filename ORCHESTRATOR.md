@@ -67,3 +67,8 @@ git -C voucha pull --ff-only
 - **Decision:** Package all Solana onchain primitives (Memo attestation builder/signer/verifier, Solana Actions/Blinks v2.2.1 GET/POST + `actions.json`, and Solana x402 `$0.01 USDC` payment gate with replay protection) inside `@voucha/solana` on `@solana/web3.js@^1.95.8`, with root `overrides.uuid = "^9.0.1"` to keep `rpc-websockets` compatible across Node 18 and Node 20.
 - **Rationale:** Keeps Next.js API routes and the copy-trade bot thin, reusable, and 100% unit-tested offline while remaining ready for devnet/mainnet-beta signing.
 - **Status:** Accepted.
+
+### ADR-010: Next.js 14 App Router Web Terminal, Strict Client/Server Boundary & Dual-Transport Copy-Gate Bot (2026-12-03)
+- **Decision:** Build `apps/web` on Next.js `14.2.21` App Router with strict separation between client constants (`presets.ts`) and server-only CoinGecko/Solana logic (`showcase.ts` & API routes), exposing `/api/audit/[wallet]` (x402-protected), `/actions.json`, and `/api/actions/voucha/[wallet]` (Blinks v2.2.1). Build `apps/copy-gate-bot` supporting both MCP (`@modelcontextprotocol/sdk`) and HTTP+x402 `$0.01 USDC` payment retry. Order root `npm run build` as `core -> mcp -> solana -> copy-gate-bot -> web`.
+- **Rationale:** Keeps First Load JS minimal (~91 kB), guarantees offline judge testing via 3 cryptographically valid showcase wallets while supporting live CoinGecko + Solana RPC audits, and keeps CI deterministic.
+- **Status:** Accepted.
