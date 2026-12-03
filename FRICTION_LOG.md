@@ -19,27 +19,34 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 ### FL-001: Attached `voucha` File Was GitHub HTML Instead of Zip Archive (2026-12-03)
 - **Repo / Component:** Workspace setup / `voucha`
 - **Symptom / Assumption:** Assumed both attached repos (`voucha` and `voucha-lab`) were git repos or zip archives. `voucha-lab` was a zip archive, while `voucha` was an HTML document (`deyoungjohn/voucha · GitHub`).
-- **Root Cause:** `https://github.com/deyoungjohn/voucha.git` is an empty repository (0 commits), so GitHub's archive download returned the repository HTML page.
+- **Root Cause:** `https://github.com/deyoungjohn/voucha.git` was an empty repository (0 commits), so GitHub's archive download returned the repository HTML page.
 - **Fix / Mitigation:** Verified both public remotes via `git ls-remote`, cloned `voucha-lab` (`origin/main` at `913594d`) and `voucha` (empty repo on `main`) directly via HTTPS git.
 - **Status:** Resolved.
 
 ### FL-002: Blueprint Launchpad Count Discrepancy — "18 DEX IDs" vs. 20 Listed IDs (2026-12-03)
-- **Repo / Component:** `voucha_blueprint.md` Section 3 / `packages/core` launchpad registry
-- **Symptom / Assumption:** Section 3 is titled "18 DEX IDs" (10 Tier-1 + "8 IDs" in row 2), but row 2 actually lists 10 IDs (`daos-fun`, `virtuals-solana`, `clanker-solana`, `stonkfun`, `memefun`, `wavebreak`, `token-mill`, `printr-v2`, `easya-kickstart`, `zora`), making 20 total `dex_id` entries.
-- **Root Cause:** Likely counting error in the blueprint table or pairing of `pump-fun`/`pumpswap` and `moonshot`/`moonit`.
-- **Fix / Mitigation:** In Phase 1, query CoinGecko's live `/onchain/networks/solana/dexes` endpoint to verify every active `dex_id`, confirm exact count, and document the verified registry in `packages/core`.
-- **Status:** Open (scheduled for Phase 1 verification).
+- **Repo / Component:** `voucha_blueprint.md` Section 3 / `packages/core/src/launchpads.ts`
+- **Symptom / Assumption:** Section 3 header says "18 DEX IDs" (10 Tier-1 + "8 IDs" in row 2), but row 2 actually lists 10 IDs (`daos-fun`, `virtuals-solana`, `clanker-solana`, `stonkfun`, `memefun`, `wavebreak`, `token-mill`, `printr-v2`, `easya-kickstart`, `zora`), making 20 total `dex_id` entries.
+- **Root Cause:** Counting mismatch in the blueprint table header vs. rows.
+- **Fix / Mitigation:** Live-verified against `/networks/solana/dexes` on 2026-12-03: **all 20/20 `dex_id`s are live and active**. Registered all 20 verified IDs in `packages/core/src/launchpads.ts` with unit tests.
+- **Status:** Resolved.
 
 ### FL-003: Cloud Sandbox Node.js Version Is `v18.20.4` (2026-12-03)
 - **Repo / Component:** Cloud sandbox runtime / `apps/web` & tooling
 - **Symptom / Assumption:** Newer frontend frameworks (e.g., Next.js 15/16, Vite 6+) often require Node `>=20.9`.
 - **Root Cause:** Cloud sandbox ships with Node `v18.20.4` and npm `9.2.0`.
-- **Fix / Mitigation:** Pin `apps/web` to Node 18-compatible versions (e.g., Next.js 14.2.x) and keep `packages/*` compatible with Node `>=18.20` (while CI runs on Node 20), so all builds and tests execute reliably in both sandbox and GitHub Actions.
-- **Status:** Resolved (mitigation adopted in ADR-005).
+- **Fix / Mitigation:** Pinned `vitest@2.1.8`, `typescript@5.6.3`, and `@types/node@18.19.64` (and will pin Next.js 14.2.x in Phase 5) so all builds and tests run cleanly in both sandbox Node 18.20.4 and GitHub Actions Node 20.
+- **Status:** Resolved (adopted in ADR-005).
 
 ### FL-004: `npm run <script> --workspaces --if-present` Fails When Zero Workspaces Exist (2026-12-03)
 - **Repo / Component:** `voucha` / root `package.json` & CI
 - **Symptom / Assumption:** Assumed `--if-present` would exit `0` when `packages/*` and `apps/*` only contained `.gitkeep` placeholders.
 - **Root Cause:** `npm` throws `npm ERR! No workspaces found!` if no directory matching `"workspaces"` contains a `package.json`.
-- **Fix / Mitigation:** Added minimal `packages/core/package.json` (`@voucha/core`) in Phase 0 scaffold so `npm install`, `npm run typecheck`, `npm test`, and `npm run build` all pass cleanly in both sandbox and GitHub Actions CI.
+- **Fix / Mitigation:** Added `packages/core/package.json` (`@voucha/core`) in Phase 0 so `npm install`, `npm run typecheck`, `npm test`, and `npm run build` all pass cleanly.
+- **Status:** Resolved.
+
+### FL-005: `fetch-voucha-bundles.sh` `nullglob` Did Not Skip Literal `voucha.bundle` Entry (2026-12-03)
+- **Repo / Component:** Local WSL automation / `fetch-voucha-bundles.sh`
+- **Symptom / Assumption:** Assumed `shopt -s nullglob` would skip non-existent literal filenames like `"$DOWNLOADS_DIR"/voucha.bundle` in a `for` loop.
+- **Root Cause:** Bash `nullglob` only expands away patterns containing glob metacharacters (`*`, `?`, `[...]`); literal paths remain in the loop even when missing.
+- **Fix / Mitigation:** Added `[ -f "$f" ] || continue` guard at the top of both `for` loops in `fetch-voucha-bundles.sh`.
 - **Status:** Resolved.

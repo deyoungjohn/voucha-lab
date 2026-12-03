@@ -47,3 +47,8 @@ git -C voucha pull --ff-only
 - **Decision:** Target Node.js `>=18.20.0` compatibility in `packages/*` and CI (testing on Node 20 in GitHub Actions while keeping cloud sandbox Node 18.20.4 runnable for core/MCP/solana packages), or pin Next.js to a version compatible with Node 18.20+ (Next.js 14.2.x) unless Node 20 is installed in the sandbox.
 - **Rationale:** Cloud sandbox currently runs Node `v18.20.4`. Choosing Next.js 14.2.x (or upgrading sandbox Node if needed) guarantees we can build and test `apps/web` inside the cloud sandbox without friction.
 - **Status:** Accepted.
+
+### ADR-006: Zero-Dependency Core Data Layer & Live-Verified 20-Launchpad Registry (2026-12-03)
+- **Decision:** Keep `@voucha/core`'s Phase 1 data clients (`CoinGeckoSolanaClient` and `SolanaRpcFallbackClient`) free of heavy runtime dependencies by using Node's native `fetch` and `node:crypto` (for SHA-256 payload citations) plus direct Solana JSON-RPC calls. Include all 20 live-verified Solana launchpad `dex_id`s from `/networks/solana/dexes`.
+- **Rationale:** Zero dependency bloat, fast CI/sandbox installs (~6s), full offline testability via injectable `fetchFn`, and 100% alignment with CoinGecko's live Solana DEX index.
+- **Status:** Accepted.
