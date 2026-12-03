@@ -1,0 +1,49 @@
+# ORCHESTRATOR.md — Orchestrator Operating Protocol & Decision Log
+
+## Role & Current Mode
+- **Orchestrator:** Gemini (currently operating as both Orchestrator and sole build agent).
+- **Execution Model:** Orchestrator writes code, runs tests in cloud sandbox, and delivers `.bundle` files to the human operator (`deyoungjohn`), who applies each bundle to a separate worktree, opens a PR, runs CI, and merges to `main`.
+- **Authority:** Only the Orchestrator may merge to `main` (via human operator PR approval/merge in bundle mode). All other agents must push to feature branches and open PRs.
+
+## Mandatory Pre-Flight Rule
+**Before doing anything in either repo, run `git pull` on both `voucha` and `voucha-lab` first.**
+
+```bash
+git -C voucha-lab pull --ff-only
+git -C voucha pull --ff-only
+```
+
+*(While `voucha` has 0 commits on `origin`, verify remote refs via `git ls-remote` before pulling.)*
+
+---
+
+## Architecture Decision Records (ADRs)
+
+### ADR-001: Repository Split & Branch Standard (2026-12-03)
+- **Decision:** Maintain strict separation between `voucha-lab` (internal docs, blueprints, handoffs, agent memory, friction log) and `voucha` (public hackathon & startup product repo). Default branch for both repos is `main`; `master` is deleted/disallowed.
+- **Status:** Accepted. Both GitHub repos verified to use `main` with no `master` branch on `origin`.
+
+### ADR-002: TypeScript Monorepo Architecture for `voucha` (2026-12-03)
+- **Decision:** Structure `voucha` as an npm workspaces TypeScript monorepo:
+  - `packages/core`: CoinGecko Solana API client (4 wallet endpoints + token info + launchpad registry), Solana RPC fallback (PDA verification + oldest SOL funding tx), and deterministic Dual-Gate Engine (`ORPR` + `Copy-Window` + verdict tiers + evidence Merkle root).
+  - `packages/mcp`: Grounded Voucha MCP server exposing forensic wallet audit tools with exact CoinGecko payload citations and optional x402 payment gate support.
+  - `packages/solana`: Solana Memo attestation builder/verifier, Solana Actions/Blinks payload generator, and x402 USDC payment verification middleware.
+  - `apps/web`: Next.js web UI for wallet auditing, live forensic breakdown, Solana Action/Blink endpoint (`/api/actions/voucha/[wallet]`), and "Anchor Verdict Onchain" flow.
+  - `apps/copy-gate-bot`: Lightweight reference copy-trade filter bot consuming Voucha over MCP/REST + x402 to demonstrate autonomous allow/block gating.
+- **Rationale:** Single language (TypeScript) across core reconciler, MCP SDK, `@solana/web3.js`, Next.js web app, and Blinks eliminates cross-language serialization bugs and maximizes velocity for the Dec 15 deadline.
+- **Status:** Accepted.
+
+### ADR-003: Deterministic Math First, LLM Synthesis Second (2026-12-03)
+- **Decision:** All numerical accounting (`Q_unfunded`, `ORPR`, anomalous trade volume, `CW_median`, verdict tier classification, and SHA-256 evidence hash) is computed deterministically in `packages/core`. Any AI/agent narrative layer strictly cites the deterministic JSON output and raw CoinGecko payload references—never recalculating numbers in prose.
+- **Rationale:** Directly satisfies the blueprint's zero-hallucination requirement and makes the core engine 100% unit-testable with offline fixtures.
+- **Status:** Accepted.
+
+### ADR-004: Pagination & Latency Guardrails (2026-12-03)
+- **Decision:** Implement configurable cursor pagination caps (`MAX_TRANSFER_PAGES=3`, `MAX_TRADE_PAGES=3`, `TOP_TOKENS_LIMIT=5`) plus in-memory/Redis TTL caching (default 5 minutes) to keep deep audits within ~6–10 CoinGecko calls and <5s latency, while flagging `TRUNCATED_HISTORY` in metadata if a whale wallet exceeds the cap.
+- **Rationale:** Addresses Blueprint Open Question #2 and protects the 500,000-call Analyst quota (500 RPM).
+- **Status:** Proposed (to be tuned against real Solana whale wallets in Phase 1 & Phase 6).
+
+### ADR-005: Node.js Runtime Compatibility (2026-12-03)
+- **Decision:** Target Node.js `>=18.20.0` compatibility in `packages/*` and CI (testing on Node 20 in GitHub Actions while keeping cloud sandbox Node 18.20.4 runnable for core/MCP/solana packages), or pin Next.js to a version compatible with Node 18.20+ (Next.js 14.2.x) unless Node 20 is installed in the sandbox.
+- **Rationale:** Cloud sandbox currently runs Node `v18.20.4`. Choosing Next.js 14.2.x (or upgrading sandbox Node if needed) guarantees we can build and test `apps/web` inside the cloud sandbox without friction.
+- **Status:** Accepted.
