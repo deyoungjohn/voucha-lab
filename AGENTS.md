@@ -50,3 +50,6 @@ Every code PR in `voucha` must pass before merge:
 - Unit & integration tests (`npm test`)
 - Production build (`npm run build`)
 - Clean `git status` with no untracked temporary artifacts
+
+## Rule 8: PR Traceability
+Every PR opened against `main` must carry a clear, structured description of the work done (summary of changes, files/packages affected, and verification results) in its commit body and PR body for full auditability.

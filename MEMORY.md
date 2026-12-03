@@ -6,18 +6,18 @@ This file is the canonical running log of workspace state, changes, decisions, b
 
 ## Current Workspace State
 - **Date:** 2026-12-03
-- **Current Phase:** Phase 2 Complete (PR bundle ready) -> Next: Phase 3 (Grounded AI Agent & MCP Server)
+- **Current Phase:** Phase 3 Complete (PR bundle ready) -> Next: Phase 4 (Solana Memo Attestations, Actions/Blinks & x402 Gate)
 - **Active Agent:** Orchestrator (sole agent; bundle-to-PR handoff mode)
 - **Repositories:**
-  - `voucha-lab` (`https://github.com/deyoungjohn/voucha-lab.git`): `origin/main` at `203963b`
-  - `voucha` (`https://github.com/deyoungjohn/voucha.git`): `origin/main` at `5b2a9e6` (PR #1 merged)
+  - `voucha-lab` (`https://github.com/deyoungjohn/voucha-lab.git`): `origin/main` at `c5691c7`
+  - `voucha` (`https://github.com/deyoungjohn/voucha.git`): `origin/main` at `d58e773` (PR #2 merged)
 
 ## Phase Progress
 - [x] Blueprint read (`voucha_blueprint.md`)
 - [x] Phase 0: Workspace setup, governance docs (`AGENTS.md`, `ORCHESTRATOR.md`, `BUILD_PLAN.md`, `MEMORY.md`, `FRICTION_LOG.md`), and `voucha` monorepo + CI scaffold
-- [x] Phase 1: CoinGecko forensic data layer & Solana RPC fallback (`packages/core`) — merged via PR #1, live smoke test verified (8 API calls, real Solana mainnet RPC funding extraction)
-- [x] Phase 2: Dual-Gate reconciliation engine (`ORPR` + `Copy-Window` + evidence Merkle root + `auditSolanaWallet` orchestrator) — 21/21 unit tests passing, typecheck & build green
-- [ ] Phase 3: Grounded AI agent & MCP server (`packages/mcp`)
+- [x] Phase 1: CoinGecko forensic data layer & Solana RPC fallback (`packages/core`) — merged via PR #1
+- [x] Phase 2: Dual-Gate reconciliation engine (`ORPR` + `Copy-Window` + evidence Merkle root + `auditSolanaWallet`) — merged via PR #2
+- [x] Phase 3: Grounded AI agent & Voucha MCP Server (`packages/mcp`) — 24/24 tests passing across `@voucha/core` + `@voucha/mcp`, clean build & typecheck green
 - [ ] Phase 4: Solana Memo attestations, Actions/Blinks & x402 USDC gate (`packages/solana`)
 - [ ] Phase 5: Voucha Web UI (`apps/web`) & Reference Copy-Trade Gate Bot (`apps/copy-gate-bot`)
 - [ ] Phase 6: 10-wallet real-world validation, README polish & demo video
@@ -25,29 +25,25 @@ This file is the canonical running log of workspace state, changes, decisions, b
 ---
 
 ## Key Decisions Log
-- **2026-12-03 (ADR-001):** Strict separation between `voucha-lab` (internal docs/memory/blueprints/handoffs) and `voucha` (public product repo). Default branch is `main` on both; `master` disallowed.
-- **2026-12-03 (ADR-002):** TypeScript npm workspaces monorepo (`packages/core`, `packages/solana`, `packages/mcp`, `apps/web`, `apps/copy-gate-bot`) for `voucha`.
+- **2026-12-03 (ADR-001):** Strict separation between `voucha-lab` and `voucha`. Default branch is `main` on both; `master` disallowed.
+- **2026-12-03 (ADR-002):** TypeScript npm workspaces monorepo (`packages/core`, `packages/solana`, `packages/mcp`, `apps/web`, `apps/copy-gate-bot`).
 - **2026-12-03 (ADR-003):** Deterministic Dual-Gate accounting in `packages/core`; AI/MCP layer strictly cites deterministic outputs and CoinGecko payloads.
-- **2026-12-03 (ADR-004):** Pagination caps (`maxTransferPages=3`, `maxTradePages=3`) + 5-min TTL caching to stay within ~6–10 CoinGecko calls/audit and <5s latency.
-- **2026-12-03 (ADR-005):** Keep package compatibility aligned with Node `>=18.20` (cloud sandbox runs Node `v18.20.4`; CI tests on Node 20).
-- **2026-12-03 (ADR-006):** Zero-external-runtime-dependency `@voucha/core` data layer using native `fetch`, `node:crypto` SHA-256 payload citations, and pure Solana JSON-RPC. Verified all 20 blueprint launchpad `dex_id`s live.
-- **2026-12-03 (ADR-007):** Default `fetchWalletForensicData()` to a 30-day lookback window (CoinGecko's max per query) instead of 7 days; never grant `VERIFIED_COPYABLE` when `median_copy_window_sec` is `null` (emit `HISTORICAL_PNL_OUTSIDE_WINDOW` and classify as `MIXED_PROVENANCE` / `BLOCK`); anchor evidence with deterministic canonical-JSON SHA-256 binary Merkle root.
+- **2026-12-03 (ADR-004):** Pagination caps (`maxTransferPages=3`, `maxTradePages=3`) + 5-min TTL caching (~6–10 CoinGecko calls/audit).
+- **2026-12-03 (ADR-005):** Node `>=18.20` compatibility in sandbox (`v18.20.4`) while CI runs on Node 20.
+- **2026-12-03 (ADR-006):** Zero-runtime-dependency `@voucha/core` data layer + 20 live-verified Solana launchpad `dex_id`s.
+- **2026-12-03 (ADR-007):** 30-day default lookback window + `HISTORICAL_PNL_OUTSIDE_WINDOW` guard + canonical-JSON SHA-256 binary Merkle root.
+- **2026-12-03 (ADR-008):** Use official `@modelcontextprotocol/sdk` (`^1.20.0`) + `zod` for `@voucha/mcp`, exposing `voucha_audit_wallet`, `voucha_check_copy_gate`, and `voucha_verify_attestation`; standardize compact Solana Memo receipt format `voucha:v1|<wallet>|<orpr>|<cw>|<verdict>|<ts>|<merkleRoot>|<hash16>` shared between Phase 3 verifier and Phase 4 Memo signer; order CI `build -> typecheck -> test` so workspace `.d.ts` declarations compile cleanly.
 
 ---
 
 ## Change & Update Log
-### 2026-12-03 — Phase 2 Dual-Gate Reconciliation Engine (`feat/phase2-dual-gate-engine`)
-- Incorporated live smoke test findings (`3FqnJwZ5...NMr`: 8 API calls, `$960.33` realized PnL, `0` trades/transfers in default 7-day window -> logged as `FL-006`).
-- Upgraded `CoinGeckoSolanaClient.fetchWalletForensicData()` to default to a 29d 23h (~30-day) lookback window when `from`/`to` are omitted.
-- Implemented in `packages/core`:
-  - `src/types/verdict.ts`: Canonical Blueprint Section 6 `VouchaAuditResult`, `VouchaVerdictTier`, `CopyTradeGateDecision`, `TokenProvenanceBreakdown`, and all 7 flag schemas.
-  - `src/merkle.ts`: `canonicalJson()` + deterministic SHA-256 binary `computeEvidenceMerkleRoot()`.
-  - `src/dual-gate.ts`: `detectWashLoops()` (3-block near-identical buy/sell pairs), `evaluateDualGate()` (`Q_unfunded`, bonding-curve PDA exclusion, `DEV_HANDOFF`, `is_anomalous` + wash deduction, `ORPR`, `CW_median`, verdict tiers, `evidence_merkle_root`).
-  - `src/auditor.ts`: High-level `auditSolanaWallet()` combining CoinGecko + Solana RPC PDA/funding fallback + Dual-Gate Engine.
-  - Upgraded `src/scripts/smoke.ts` to output the full Dual-Gate Audit JSON.
-- Added `tests/merkle.test.ts` and `tests/dual-gate.test.ts`; total **6 test files, 21/21 tests passed**; `npm run typecheck`, `npm test`, and `npm run build` all exited `0`.
-
-### 2026-12-03 — Phase 1 Forensic Data Layer (Merged PR #1, `5b2a9e6`)
-- Implemented CoinGecko 4 Solana wallet endpoints + token info + 20-launchpad verified registry + Solana RPC fallback (`12/12` tests passing).
-- Live smoke test succeeded against CoinGecko Pro API + Solana mainnet RPC.
-- Patched `apply-voucha-bundles.sh` to poll `statusCheckRollup` every 5s up to 5 minutes (`300s`) before running `gh pr checks --watch`.
+### 2026-12-03 — Phase 3 Grounded AI Agent & MCP Server (`feat/phase3-mcp-agent`)
+- Implemented `@voucha/mcp` (`packages/mcp`):
+  - `src/formatter.ts`: `formatGroundedForensicReport()`, `describeFlag()`, and `buildCopyGateReason()` rendering strictly from deterministic `VouchaAuditResult` values and CoinGecko payload SHA-256 hashes.
+  - `src/attestation-verifier.ts`: `encodeVouchaMemoReceipt()`, `parseVouchaMemoReceipt()`, and `verifyAuditEvidence()` recomputing canonical Merkle roots and validating Solana Memo receipts.
+  - `src/server.ts`: `createVouchaMcpServer()` using official `@modelcontextprotocol/sdk` (`McpServer`) exposing `voucha_audit_wallet`, `voucha_check_copy_gate`, and `voucha_verify_attestation`.
+  - `src/bin.ts`: Executable stdio MCP server entrypoint (`voucha-mcp`).
+  - `tests/mcp-server.test.ts`: End-to-end MCP protocol tests over `InMemoryTransport` + formatter & tamper-detection tests.
+- Updated root `package.json` (`build` compiles `@voucha/core` first) and `.github/workflows/ci.yml` (`build -> typecheck -> test`).
+- Verified `npm run clean && npm run build && npm run typecheck && npm test` -> **7 test files, 24/24 tests passed**.
+- Upgraded `apply-voucha-bundles.sh` to populate rich PR descriptions from commit bodies and auto-merge PRs to `main` on CI pass.

@@ -57,3 +57,8 @@ git -C voucha pull --ff-only
 - **Decision:** Default `fetchWalletForensicData()` to a 30-day window (`29d 23h`) when `from`/`to` are omitted. In `evaluateDualGate()`, never grant `VERIFIED_COPYABLE` (`ALLOW`) unless `median_copy_window_sec` is observed within the trade window and `>= requiredMinCopyWindowSec`; wallets with positive all-time PnL and zero trades in window emit `HISTORICAL_PNL_OUTSIDE_WINDOW` and classify as `MIXED_PROVENANCE` (`BLOCK`). Anchor audit evidence with a deterministic canonical-JSON SHA-256 binary Merkle root (`evidence_merkle_root`).
 - **Rationale:** Prevents stale/historical wallets with unverified copyability from bypassing the copy-trade gate, while maximizing CoinGecko's 30-day query window.
 - **Status:** Accepted.
+
+### ADR-008: Official MCP SDK, Shared Memo Receipt Format & Workspace CI Build Order (2026-12-03)
+- **Decision:** Build `@voucha/mcp` on the official `@modelcontextprotocol/sdk` (`McpServer` + `StdioServerTransport`) with `zod` input validation, exposing `voucha_audit_wallet`, `voucha_check_copy_gate`, and `voucha_verify_attestation`. Standardize the compact Solana Memo receipt format (`voucha:v1|<wallet>|<orpr>|<cw>|<verdict>|<ts>|<merkleRoot>|<hash16>`) across Phase 3 verification and Phase 4 Memo signing. Order CI steps as `build -> typecheck -> test` with `@voucha/core` compiled first so dependent workspaces resolve `.d.ts` declarations cleanly.
+- **Rationale:** Official MCP SDK ensures drop-in compatibility with Claude Desktop, Cursor, and autonomous agent harnesses; sharing one canonical Memo format eliminates Phase 3/4 drift.
+- **Status:** Accepted.
