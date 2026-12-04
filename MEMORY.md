@@ -42,3 +42,6 @@ This file is the canonical running log of workspace state, changes, decisions, b
 - Implemented `apps/web/src/components/ThemeToggle.tsx` (`useThemeToggle` + `ThemeToggle` with View Transitions `circle`, `rectangle`, `circle-blur`, `blinds` reveals and `prefers-reduced-motion` fallback) and added it to both `ExternalShell` and `AppShell`.
 - Added no-flash inline theme init script + `suppressHydrationWarning` in `apps/web/src/app/layout.tsx`.
 - Added `Cloud-Mode.md` to `voucha-lab` documenting the full Cloud-Sandbox-to-WSL shipping workflow with worktrees inside `$LAB_DIR/worktrees/`.
+
+### 2026-12-04 — Self-Hosted Fonts Fix (`fix/self-host-fonts`)
+- Replaced external Google Fonts `<link>` tags in `apps/web/src/app/layout.tsx` with self-hosted `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono` packages bundled directly into Next.js (resolving `FL-014`).

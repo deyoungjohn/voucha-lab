@@ -106,3 +106,10 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Root Cause:** Cloud sandbox container does not run a D-Bus daemon for Chromium headless screenshots.
 - **Fix / Mitigation:** Verified live Next.js production server (`next start`) via HTTP 200 + full rendered HTML/DOM/CSS assertions across all 4 pages and API routes; provided local Playwright/browser verification command for visual screenshot capture on the user's WSL/Windows machine.
 - **Status:** Resolved (documented workaround).
+
+### FL-014: Next.js Build Warning Downloading External Google Fonts Stylesheet (2026-12-04)
+- **Repo / Component:** `voucha` / `apps/web/src/app/layout.tsx`
+- **Symptom / Assumption:** `next build` logged `Failed to download the stylesheet for https://fonts.googleapis.com/css2?family=Inter... Skipped optimizing this font.`
+- **Root Cause:** External `<link href="https://fonts.googleapis.com/...">` triggers Next.js build-time font optimization over the network, which fails in restricted or flaky network environments.
+- **Fix / Mitigation:** Bundled `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono` directly into `apps/web` (imported in `layout.tsx`), updated `--font-sans` / `--font-mono` in `globals.css`, and removed all external Google Fonts links. Zero network calls required for fonts at build or runtime.
+- **Status:** Resolved.
