@@ -77,3 +77,8 @@ git -C voucha pull --ff-only
 - **Decision:** Standardize Voucha's UI on Expo.dev's light-first Radix Slate design system (documented in `voucha-lab/DESIGN.md` from live `expo.dev` stylesheets). Separate external pages (`/`, `/user-guide`, `/docs`) using `ExternalShell` (header + footer) from in-app pages (`/app` and future routes) using `AppShell` (compact header, no footer). Use `voucha.svg` inside a `32x32` `#1c2024` tile with no wordmark, and ship a matching `apps/web/src/app/icon.svg` favicon.
 - **Rationale:** Eliminates dark-mode AI slop and horizontal text overflows, establishes clean editorial/docs surfaces alongside a distraction-free in-app workspace, and scales cleanly as more in-app pages are added.
 - **Status:** Accepted.
+
+### ADR-012: Expo.dev Dark Mode & View-Transitions Theme Toggle (2026-12-04)
+- **Decision:** Add full light/dark theme support to `apps/web` using Expo.dev's live-extracted Radix Slate dark palette (`:root[data-theme="dark"]`), a no-flash inline initialization script in `layout.tsx`, and a beUI-style animated View Transitions `ThemeToggle` (`circle`, `rectangle`, `circle-blur`, `blinds` variants with `prefers-reduced-motion` fallback) placed in both `ExternalShell` and `AppShell`.
+- **Rationale:** Gives users instant light/dark switching across external and in-app pages with smooth circular View Transition reveals and zero hydration flicker.
+- **Status:** Accepted.

@@ -36,3 +36,9 @@ This file is the canonical running log of workspace state, changes, decisions, b
   - In-app page (`AppShell` with compact header and **no footer**): `/app` (redesigned `VouchaDashboard` replacing raw JSON flag dumps with structured human-readable flag cards and wrapped metadata chips).
 - Ran `@unslop` pass: removed dark-mode slop, raw JSON overflow, `backdrop-filter` glassmorphism, and middle-dot meta strings.
 - Verified live Next.js server HTTP 200 on `/`, `/user-guide`, `/docs`, `/app` (footer hidden), `/icon.svg`, `/api/audit/[wallet]`, and `/api/actions/voucha/[wallet]`; all 5 workspaces built/typechecked and 35/35 tests passed.
+
+### 2026-12-04 — Dark Mode, Animated View-Transitions ThemeToggle & Cloud-Mode.md (`feat/dark-mode-theme-toggle`)
+- Wired Expo.dev Radix Slate dark mode (`:root[data-theme="dark"]`: `#111113`, `#18191b`, `#212225`, `#363a3f`, `#edeef0`) into `apps/web/src/app/globals.css`.
+- Implemented `apps/web/src/components/ThemeToggle.tsx` (`useThemeToggle` + `ThemeToggle` with View Transitions `circle`, `rectangle`, `circle-blur`, `blinds` reveals and `prefers-reduced-motion` fallback) and added it to both `ExternalShell` and `AppShell`.
+- Added no-flash inline theme init script + `suppressHydrationWarning` in `apps/web/src/app/layout.tsx`.
+- Added `Cloud-Mode.md` to `voucha-lab` documenting the full Cloud-Sandbox-to-WSL shipping workflow with worktrees inside `$LAB_DIR/worktrees/`.

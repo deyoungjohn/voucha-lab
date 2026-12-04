@@ -87,3 +87,11 @@ Avoid excessive `800`/`900` weights, avoid over-tracked uppercase eyebrow pills,
 - **Example Prompts:**
   1. *Landing Hero:* "Design a light-first developer landing page hero on Pure Paper White (`#ffffff`) with a crisp `64px` sticky header showing a `32px` Deep Charcoal Ink (`#1c2024`) geometric logo tile (no wordmark), `User Guide` and `Docs` links, and a dark `Launch App` button. Pair a bold `48px` Inter headline on the left with a real Voucha forensic audit card on the right collapsing `$1,120,450` headline PnL down to `$4,320` organic PnL (`STAGED_PNL_REFUSE`), framed in Hairline Silver (`#d9d9e0`) with JetBrains Mono tabular figures."
   2. *In-App Audit Terminal (`/app`):* "Create a light-mode forensic audit workspace on Whisper Slate (`#fcfcfd`) with no footer. Place a full-width Solana wallet input bar, subtle Soft Fog (`#f0f0f3`) showcase preset chips, a 4-metric tabular KPI strip on Pure Paper White (`#ffffff`) cards, human-readable forensic flag rows, a clean token-by-token provenance table, and a quiet Solana Memo attestation & Blink receipt panel."
+
+### Dark Mode Foundation (Expo.dev Radix Slate Dark)
+- **Obsidian Screen** (`#111113`): Root dark screen backdrop (`--slate-1`).
+- **Carbon Surface** (`#18191b`): Primary dark cards, sticky headers, and inputs (`--slate-2`).
+- **Graphite Element** (`#212225`): Secondary chips, logo tile background, and active nav (`--slate-3`).
+- **Slate Divider** (`#363a3f` / `#43484e`): Hairline dark borders (`--slate-6` / `--slate-7`).
+- **Chalk Ink / Silver Secondary / Ash Muted** (`#edeef0` / `#b0b4ba` / `#777b84`): Dark text hierarchy (`--slate-12` / `--slate-11` / `--slate-10`).
+- **High-Contrast Dark CTA:** Chalk Ink (`#edeef0`) button fill with Obsidian Screen (`#111113`) text; animated View Transitions `ThemeToggle` (`variant="circle"`, `start="top-right"`) in both external and in-app headers.
