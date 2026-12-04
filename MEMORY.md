@@ -5,40 +5,34 @@ This file is the canonical running log of workspace state, changes, decisions, b
 ---
 
 ## Current Workspace State
-- **Date:** 2026-12-03
-- **Current Phase:** Phase 5 Complete (PR bundle ready) -> Next: Phase 6 (Real-Wallet Validation, README Polish & Demo Submission)
+- **Date:** 2026-12-04
+- **Current Phase:** Phase 5 UI Redesign & Design System Complete (PR bundle ready) -> Next: Phase 6 (10-Wallet Validation, README Polish & Demo Video)
 - **Active Agent:** Orchestrator (sole agent; bundle-to-PR handoff mode)
 - **Repositories:**
-  - `voucha-lab` (`https://github.com/deyoungjohn/voucha-lab.git`): `origin/main` at `a818bb0`
-  - `voucha` (`https://github.com/deyoungjohn/voucha.git`): `origin/main` at `023bb3c` (PR #4 merged)
+  - `voucha-lab` (`https://github.com/deyoungjohn/voucha-lab.git`): `origin/main` at `07d6d6d`
+  - `voucha` (`https://github.com/deyoungjohn/voucha.git`): `origin/main` at `f0b8e73` (PR #5 merged)
 
 ## Phase Progress
 - [x] Blueprint read (`voucha_blueprint.md`)
-- [x] Phase 0: Workspace setup, governance docs, monorepo + CI scaffold
-- [x] Phase 1: CoinGecko forensic data layer & Solana RPC fallback (`packages/core`) — merged PR #1
-- [x] Phase 2: Dual-Gate reconciliation engine (`ORPR` + `Copy-Window` + Merkle root + `auditSolanaWallet`) — merged PR #2
-- [x] Phase 3: Grounded AI agent & Voucha MCP Server (`packages/mcp`) — merged PR #3
-- [x] Phase 4: Solana Memo attestations, Actions/Blinks & x402 USDC gate (`packages/solana`) — merged PR #4
-- [x] Phase 5: Voucha Web UI (`apps/web`) & Reference Copy-Trade Gate Bot (`apps/copy-gate-bot`) — all 5 workspaces built, typechecked, 35/35 tests passing, CLI bot demo verified
+- [x] Phase 0–4: Governance, `@voucha/core`, Dual-Gate Engine, `@voucha/mcp`, `@voucha/solana` (PRs #1–#4 merged)
+- [x] Phase 5: Web UI & Copy-Trade Gate Bot (PR #5 merged)
+- [x] Phase 5.5 (UI Overhaul): Extracted live Expo.dev tokens into `voucha-lab/DESIGN.md`, rebuilt `apps/web` across `/`, `/user-guide`, `/docs`, and `/app` (no footer on in-app routes), installed `voucha.svg` logo & favicon (no wordmark), and completed one full `@unslop` round
 - [ ] Phase 6: 10-wallet real-world validation, README polish & demo video
 
 ---
 
 ## Key Decisions Log
-- **2026-12-03 (ADR-001 – ADR-009):** Repo split, npm workspaces monorepo, deterministic Dual-Gate engine, 30-day default lookback, official `@modelcontextprotocol/sdk`, `@voucha/solana` Memo/Blinks/x402 with `uuid@^9.0.1` override.
-- **2026-12-03 (ADR-010):** Build `apps/web` on Next.js `14.2.21` App Router (Node 18.20+ compatible) with strict client/server module separation (`presets.ts` vs. `showcase.ts`) so `@voucha/core`'s `node:crypto` stays strictly server-side. Build `apps/copy-gate-bot` supporting both live `@modelcontextprotocol/sdk` MCP and HTTP+x402 `$0.01 USDC` payment retry. Order root `npm run build` deterministically: `core -> mcp -> solana -> copy-gate-bot -> web`.
+- **2026-12-03 (ADR-001 – ADR-010):** Repo split, npm workspaces monorepo, deterministic Dual-Gate engine, 30-day default lookback, `@modelcontextprotocol/sdk`, `@voucha/solana` Memo/Blinks/x402, Next.js 14 App Router + dual-transport copy-gate bot.
+- **2026-12-04 (ADR-011):** Adopt Expo.dev's light-first Radix Slate design system (`DESIGN.md`, extracted from 434 live CSS tokens on `expo.dev`: `#ffffff`, `#fcfcfd`, `#f9f9fb`, `#d9d9e0`, `#1c2024`, `#60646c`, `#0090ff`, Inter + JetBrains Mono). Split routes into external pages (`/`, `/user-guide`, `/docs`) using `ExternalShell` (header + footer) and in-app pages (`/app`) using `AppShell` (header only, **zero footer**). Render `voucha.svg` inside a `32x32` `#1c2024` tile with no wordmark, and wrap it as `apps/web/src/app/icon.svg` for the favicon.
 
 ---
 
 ## Change & Update Log
-### 2026-12-03 — Phase 5 Web UI & Reference Copy-Trade Gate Bot (`feat/phase5-web-and-bot`)
-- Implemented `@voucha/copy-gate-bot` (`apps/copy-gate-bot`):
-  - `src/gate-bot.ts`: `VouchaCopyGateBot` supporting MCP (`voucha_check_copy_gate`) and HTTP+x402 (`402 -> X-PAYMENT -> 200`) with TTL decision caching.
-  - `src/demo.ts`: Runnable CLI demo (`npm --workspace=@voucha/copy-gate-bot run demo`) demonstrating automatic `BLOCK` on staged whale + 3.2s sniper and `ALLOW` on verified organic trader.
-  - `tests/gate-bot.test.ts`: End-to-end Vitest integration tests over real `InMemoryTransport` MCP + x402 payment flow.
-- Implemented `@voucha/web` (`apps/web`, Next.js 14 App Router):
-  - `src/lib/presets.ts` & `src/lib/showcase.ts`: 3 cryptographically valid showcase wallets (computed via `evaluateDualGate()`) + live CoinGecko/Solana RPC fallback when `COINGECKO_API_KEY` is configured.
-  - `src/app/api/audit/[wallet]/route.ts`: REST audit endpoint protected by `@voucha/solana`'s `verifyX402Payment()`.
-  - `src/app/actions.json/route.ts` & `src/app/api/actions/voucha/[wallet]/route.ts`: Spec-compliant Solana Actions/Blinks v2.2.1 `GET`/`POST`/`OPTIONS` endpoints returning Blink cards and unsigned Memo transactions.
-  - `src/components/VouchaDashboard.tsx` & `src/app/globals.css`: Dark institutional forensic terminal UI with Headline -> Organic PnL collapse cards, ORPR/CW gauges, copy-latency slider, flags, token provenance table, one-click Anchor Verdict Onchain, shareable Blink URL copy, and CoinGecko payload citations.
-- Verified `npm run clean && npm run build && npm run typecheck && npm test` -> **all 5 workspaces built cleanly, 11 test files, 35/35 tests passed**.
+### 2026-12-04 — Expo.dev `DESIGN.md`, Multi-Page Architecture & `@unslop` Overhaul (`feat/phase5-expo-design-system`)
+- Extracted 434 real CSS custom properties from `https://expo.dev` production stylesheets and authored Stitch-compatible `voucha-lab/DESIGN.md`.
+- Copied `voucha-lab/UI/assets/voucha.svg` (`#ffffff` geometric mark) to `apps/web/public/voucha.svg` and generated dark-backed favicon `apps/web/src/app/icon.svg`.
+- Rebuilt `apps/web` to strict `DESIGN.md` tokens & 4px spacing grid:
+  - External pages (`ExternalShell` with header + footer, logo only / no wordmark): `/` (landing page with real Dual-Gate forensic preview card), `/user-guide`, `/docs`.
+  - In-app page (`AppShell` with compact header and **no footer**): `/app` (redesigned `VouchaDashboard` replacing raw JSON flag dumps with structured human-readable flag cards and wrapped metadata chips).
+- Ran `@unslop` pass: removed dark-mode slop, raw JSON overflow, `backdrop-filter` glassmorphism, and middle-dot meta strings.
+- Verified live Next.js server HTTP 200 on `/`, `/user-guide`, `/docs`, `/app` (footer hidden), `/icon.svg`, `/api/audit/[wallet]`, and `/api/actions/voucha/[wallet]`; all 5 workspaces built/typechecked and 35/35 tests passed.

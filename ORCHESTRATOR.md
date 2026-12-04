@@ -72,3 +72,8 @@ git -C voucha pull --ff-only
 - **Decision:** Build `apps/web` on Next.js `14.2.21` App Router with strict separation between client constants (`presets.ts`) and server-only CoinGecko/Solana logic (`showcase.ts` & API routes), exposing `/api/audit/[wallet]` (x402-protected), `/actions.json`, and `/api/actions/voucha/[wallet]` (Blinks v2.2.1). Build `apps/copy-gate-bot` supporting both MCP (`@modelcontextprotocol/sdk`) and HTTP+x402 `$0.01 USDC` payment retry. Order root `npm run build` as `core -> mcp -> solana -> copy-gate-bot -> web`.
 - **Rationale:** Keeps First Load JS minimal (~91 kB), guarantees offline judge testing via 3 cryptographically valid showcase wallets while supporting live CoinGecko + Solana RPC audits, and keeps CI deterministic.
 - **Status:** Accepted.
+
+### ADR-011: Expo.dev Light-First Design System (`DESIGN.md`), External vs. In-App Shell Split & Logo-Only Branding (2026-12-04)
+- **Decision:** Standardize Voucha's UI on Expo.dev's light-first Radix Slate design system (documented in `voucha-lab/DESIGN.md` from live `expo.dev` stylesheets). Separate external pages (`/`, `/user-guide`, `/docs`) using `ExternalShell` (header + footer) from in-app pages (`/app` and future routes) using `AppShell` (compact header, no footer). Use `voucha.svg` inside a `32x32` `#1c2024` tile with no wordmark, and ship a matching `apps/web/src/app/icon.svg` favicon.
+- **Rationale:** Eliminates dark-mode AI slop and horizontal text overflows, establishes clean editorial/docs surfaces alongside a distraction-free in-app workspace, and scales cleanly as more in-app pages are added.
+- **Status:** Accepted.

@@ -92,3 +92,17 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Root Cause:** `gh pr merge --delete-branch` attempts to run `git checkout main` in the current worktree after merging.
 - **Fix / Mitigation:** `cd "$VOUCHA_DIR"` and remove `$WT_PATH` BEFORE running `gh pr merge "$BRANCH" --merge --delete-branch` so `gh` runs directly in the primary repo where `main` is checked out.
 - **Status:** Resolved.
+
+### FL-012: Initial Phase 5 Dark UI Had Raw JSON Overflow in Flag Cards & Missing Favicon (2026-12-04)
+- **Repo / Component:** `voucha` / `apps/web`
+- **Symptom / Assumption:** User screenshot (`image_9ef7c8.png`) showed raw `JSON.stringify(flag)` overflowing horizontally past the Forensic Flags card border across the right column, generic dark-mode slop styling, and a Next.js dev error badge.
+- **Root Cause:** Unwrapped `<div className="mono">{JSON.stringify(flag)}</div>` inside a CSS grid child without `min-width: 0` or `overflow-wrap: anywhere`, plus missing `icon.svg` favicon and placeholder dark theme.
+- **Fix / Mitigation:** Extracted live `expo.dev` design tokens into `voucha-lab/DESIGN.md`, rebuilt all 4 pages (`/`, `/user-guide`, `/docs`, `/app`) on the light-first Radix Slate system, replaced raw JSON flags with structured human-readable flag cards + wrapped `meta-kv` chips, enforced `min-width: 0` and `overflow-wrap: anywhere` globally, installed `voucha.svg` + `icon.svg`, and completed an `@unslop` pass removing `backdrop-filter` and middle-dot meta strings.
+- **Status:** Resolved.
+
+### FL-013: Headless Chromium Hangs in Container Without D-Bus (2026-12-04)
+- **Repo / Component:** Cloud sandbox visual verification
+- **Symptom / Assumption:** `/usr/bin/chromium --headless --screenshot` timed out waiting on `/run/dbus/system_bus_socket`.
+- **Root Cause:** Cloud sandbox container does not run a D-Bus daemon for Chromium headless screenshots.
+- **Fix / Mitigation:** Verified live Next.js production server (`next start`) via HTTP 200 + full rendered HTML/DOM/CSS assertions across all 4 pages and API routes; provided local Playwright/browser verification command for visual screenshot capture on the user's WSL/Windows machine.
+- **Status:** Resolved (documented workaround).
