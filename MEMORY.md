@@ -45,3 +45,14 @@ This file is the canonical running log of workspace state, changes, decisions, b
 
 ### 2026-12-04 — Self-Hosted Fonts Fix (`fix/self-host-fonts`)
 - Replaced external Google Fonts `<link>` tags in `apps/web/src/app/layout.tsx` with self-hosted `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono` packages bundled directly into Next.js (resolving `FL-014`).
+
+### 2026-12-06 — Linear Dark-Mode-Only UI Overhaul & 5 Medalist Upgrades (`feat/medalist-upgrades-and-linear-ui`)
+- Added `voucha_upgrade.md` and replaced `DESIGN.md` with the Linear dark-first design system in `voucha-lab`.
+- Overhauled `apps/web` to dark-mode-only Linear tokens (`#08090a`, `#0f1011`, `#191a1b`, `#5e6ad2`), removed `ThemeToggle`, kept `voucha.svg` logo-only branding and zero footer on `/app`.
+- Implemented all 5 Medalist upgrades across `packages/core`, `packages/solana`, `apps/copy-gate-bot`, and `apps/web`:
+  1. Screenshot-to-Audit (`screenshot-claim.ts`, `POST /api/v1/audit/screenshot`, client 1024px WebP compression, editable Charcoal claim chips).
+  2. Two-Sided Live Open Leaderboard (`leaderboard.ts`, `GET /api/v1/leaderboard`, Verified vs. Debunked tabs + launchpad filters).
+  3. Composable Solana PDA Verdicts (`pda-verdict.ts`, Anchor `voucha_verdict/src/lib.rs`, `isVouchaCopyable()` fail-closed TTL check).
+  4. `.sol` SNS & KOL Identity Resolver (`identity.ts`, Bonfida SNS 24h cache + open KOL attribution).
+  5. Closed-Loop x402 Gate (`GET /api/v1/gate/[wallet]`) + bounded Jupiter quote client (`jupiter.ts`).
+- Verified `npm run clean && npm run build && npm run typecheck && npm test` -> **15 test files, 44/44 tests passed**; measured live `next-server` RSS at **125.6 MB**.
