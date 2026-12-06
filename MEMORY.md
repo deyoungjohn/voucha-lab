@@ -56,3 +56,8 @@ This file is the canonical running log of workspace state, changes, decisions, b
   4. `.sol` SNS & KOL Identity Resolver (`identity.ts`, Bonfida SNS 24h cache + open KOL attribution).
   5. Closed-Loop x402 Gate (`GET /api/v1/gate/[wallet]`) + bounded Jupiter quote client (`jupiter.ts`).
 - Verified `npm run clean && npm run build && npm run typecheck && npm test` -> **15 test files, 44/44 tests passed**; measured live `next-server` RSS at **125.6 MB**.
+
+### 2026-12-06 — Nomu-Layout Landing Page Rebuild (`feat/nomu-layout-landing-page`)
+- Added `UI/references/nomu-landing-page.png` to `voucha-lab`.
+- Rebuilt `apps/web/src/app/page.tsx` top-to-bottom matching all 9 sections of `nomu-landing-page.png` while preserving 100% of Voucha's Linear dark-mode-only colors (`#08090a`, `#0f1011`, `#191a1b`, `#5e6ad2`), typography (`Inter Variable` + `JetBrains Mono Variable`), and design tokens.
+- Added interactive 6-step forensic pipeline stage (`LandingPipeline.tsx`), `?wallet=` query handoff into `/app`, FAQ accordion, and Linear Lavender-Indigo full-width footer card.
