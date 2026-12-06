@@ -61,3 +61,10 @@ This file is the canonical running log of workspace state, changes, decisions, b
 - Added `UI/references/nomu-landing-page.png` to `voucha-lab`.
 - Rebuilt `apps/web/src/app/page.tsx` top-to-bottom matching all 9 sections of `nomu-landing-page.png` while preserving 100% of Voucha's Linear dark-mode-only colors (`#08090a`, `#0f1011`, `#191a1b`, `#5e6ad2`), typography (`Inter Variable` + `JetBrains Mono Variable`), and design tokens.
 - Added interactive 6-step forensic pipeline stage (`LandingPipeline.tsx`), `?wallet=` query handoff into `/app`, FAQ accordion, and Linear Lavender-Indigo full-width footer card.
+
+- **2026-12-06 — Inter-Only Font, Liquid Glass Components & Normie UX Overhaul (`feat/liquid-glass-normie-ux`):**
+  - Imported all 35 files of `fairbook-lab/UI/components/liquid-glass` into `voucha-lab/UI/components/liquid-glass/`.
+  - Hardcoded `@fontsource-variable/inter` as the sole bundled webfont in `apps/web/src/app/layout.tsx` (removed JetBrains Mono webfont; monospace strictly scoped to `.mono-copy` for copyable wallet addresses, code blocks, and hashes).
+  - Replaced selects, switches, range sliders, modals, menus, tabs, and tooltips across all 5 `/app/*` pages with Liquid Glass components powered by the copied WebGL2/Canvas physics engine (`GlassSwitch`, `GlassRangeSlider`, `GlassSelect`, `GlassModal`, `GlassMenu`, `GlassTabs`, `GlassTooltip`).
+  - Restored the `Voucha` wordmark immediately after `voucha.svg` across the desktop sidebar, mobile top bar, and mobile drawer.
+  - De-jargoned `/app` ("Check a Wallet") and all sibling pages: 3-second plain-English verdict hero, 4 simple metrics with `?` Liquid Glass tooltips, plain-English red flags, Settings `GlassMenu`, and a Liquid Glass "Technical Proof & Onchain Receipt" modal for PDA/Merkle/Memo/Citations.
