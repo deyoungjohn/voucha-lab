@@ -51,10 +51,10 @@ find_local_env() {
 sync_env() {
   local found_env=""
   if found_env="$(find_local_env)"; then
-    echo "[env] Uploading $found_env -> $SSH_HOST:~/apps/voucha/.env (chmod 600)..."
-    ssh "$SSH_HOST" "mkdir -p ~/apps/voucha"
-    scp -q "$found_env" "$SSH_HOST:~/apps/voucha/.env"
-    ssh "$SSH_HOST" "chmod 600 ~/apps/voucha/.env"
+    echo "[env] Uploading $found_env -> $SSH_HOST:~/voucha/.env (chmod 600)..."
+    ssh "$SSH_HOST" "mkdir -p ~/voucha"
+    scp -q "$found_env" "$SSH_HOST:~/voucha/.env"
+    ssh "$SSH_HOST" "chmod 600 ~/voucha/.env"
     echo "[env] Synced."
   else
     echo "[env] No local .env found — leaving remote .env untouched (or seeding from .env.example)."
@@ -63,7 +63,6 @@ sync_env() {
 
 cmd_deploy() {
   echo "=== [deploy] Deploying Voucha to $SSH_HOST ($DOMAIN -> 127.0.0.1:$APP_PORT) ==="
-  sync_env
 
   ssh "$SSH_HOST" bash -s -- "$REPO_URL" "$DOMAIN" "$APP_PORT" "$SERVICE_NAME" << 'REMOTE'
 set -euo pipefail
@@ -71,7 +70,7 @@ REPO_URL="$1"
 DOMAIN="$2"
 APP_PORT="$3"
 SERVICE_NAME="$4"
-APP_DIR="$HOME/apps/voucha"
+APP_DIR="$HOME/voucha"
 
 # Load nvm/fnm/volta paths if present in non-interactive SSH shells
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
@@ -131,9 +130,22 @@ fi
 echo "Using Node $(node -v) & npm $(npm -v)"
 
 echo "[2/5] Cloning or updating $APP_DIR..."
-mkdir -p "$HOME/apps"
 if [ ! -d "$APP_DIR/.git" ]; then
-  git clone "$REPO_URL" "$APP_DIR"
+  if [ -d "$APP_DIR" ]; then
+    TMP_ENV=""
+    if [ -f "$APP_DIR/.env" ]; then
+      TMP_ENV="$(mktemp)"
+      cp "$APP_DIR/.env" "$TMP_ENV"
+    fi
+    rm -rf "$APP_DIR"
+    git clone "$REPO_URL" "$APP_DIR"
+    if [ -n "$TMP_ENV" ]; then
+      mv "$TMP_ENV" "$APP_DIR/.env"
+      chmod 600 "$APP_DIR/.env"
+    fi
+  else
+    git clone "$REPO_URL" "$APP_DIR"
+  fi
 fi
 cd "$APP_DIR"
 git fetch origin main
@@ -256,6 +268,11 @@ echo "WARNING: Service did not respond on 127.0.0.1:$APP_PORT within 15s — rec
 sudo journalctl -u "${SERVICE_NAME}" -n 25 --no-pager >&2
 exit 1
 REMOTE
+
+  if find_local_env >/dev/null 2>&1; then
+    sync_env
+    ssh "$SSH_HOST" "sudo systemctl restart ${SERVICE_NAME}"
+  fi
 }
 
 cmd_update() {
@@ -264,7 +281,7 @@ cmd_update() {
 set -euo pipefail
 APP_PORT="$1"
 SERVICE_NAME="$2"
-APP_DIR="$HOME/apps/voucha"
+APP_DIR="$HOME/voucha"
 
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
@@ -307,7 +324,7 @@ set -euo pipefail
 DOMAIN="$1"
 APP_PORT="$2"
 SERVICE_NAME="$3"
-APP_DIR="$HOME/apps/voucha"
+APP_DIR="$HOME/voucha"
 
 echo "--- Service ---"
 sudo systemctl status "${SERVICE_NAME}" --no-pager -n 5 || true
@@ -345,7 +362,7 @@ cmd_backup() {
 set -euo pipefail
 REMOTE_TAR="$1"
 SERVICE_NAME="$2"
-APP_DIR="$HOME/apps/voucha"
+APP_DIR="$HOME/voucha"
 STAGE="$(mktemp -d)"
 
 [ -f "$APP_DIR/.env" ] && cp "$APP_DIR/.env" "$STAGE/.env"
