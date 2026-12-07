@@ -155,3 +155,10 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Root Cause:** Sequential 6-model fallback chain had no per-model timeout, and dense `gemma-4-31b-it` with unconstrained thinking/output tokens exceeded 16K TPM / 30s latency.
 - **Fix / Mitigation:** Added `AbortSignal.timeout(10_000)` per model, capped `maxOutputTokens: 300`, prioritized fast MoE `gemma-4-26b-a4b-it` ahead of `gemma-4-31b-it`, and returned `extractionAttempts` diagnostics. Also fixed `VERIFIED_COPYABLE` UI showing red flag titles and removed the visible scrollbar in `GlassSelect`.
 - **Status:** Resolved (ready for full 95-image re-benchmark after deploy).
+
+### FL-021: Live 18-Card OCR Benchmark Surfaced Google 503 Saturation, Retired 404 Model IDs & 300-Token Truncation (2026-12-07)
+- **Repo / Component:** `voucha` / `apps/web/src/app/api/v1/audit/screenshot/route.ts`
+- **Symptom / Assumption:** Stratified 18-card WebP benchmark against `voucha.incepture.dev` achieved 2/18 (`11.1%`) with `extractionAttempts` showing `google:gemma-4-* (HTTP 503)`, `google:gemini-2.5-flash-lite (HTTP 404)`, `openrouter:qwen/qwen2.5-vl-72b-instruct:free (HTTP 404)`, and `google:gemma-4-26b-a4b-it (invalid json)`.
+- **Root Cause:** Free Google Gemma 4 servers were saturated (`503`), two fallback IDs were retired (`404`), and `maxOutputTokens: 300` truncated Gemma 4's thinking output before JSON completion.
+- **Fix / Mitigation:** Queried live OpenRouter `/api/v1/models` catalog, added independent-provider `nvidia/nemotron-3.5-super-vl:free` and `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` + `gemini-3-flash-preview`, and raised output cap to `1024` tokens with `12s` per-model timeout.
+- **Status:** Resolved (ready for re-benchmark after deploy).
