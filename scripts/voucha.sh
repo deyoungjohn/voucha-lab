@@ -4,7 +4,7 @@ set -euo pipefail
 # ==============================================================================
 # voucha.sh — One-command Lightsail deployment & ops CLI for Voucha
 # Usage:
-#   voucha.sh --deploy   First-time setup (clone, build, systemd, proxy, TLS)
+#   voucha.sh --deploy   First-time setup (auto-installs Node/git/curl, build, systemd, proxy, TLS)
 #   voucha.sh --update   Pull origin/main, rebuild, restart, verify HTTP 200
 #   voucha.sh --status   Show service state, RAM/disk, git SHA, & live health
 #   voucha.sh --backup   Snapshot .env, systemd, proxy & data into lab/backups
@@ -17,7 +17,6 @@ SSH_HOST="${SSH_HOST:-lightsail2}"
 REPO_URL="${REPO_URL:-https://github.com/deyoungjohn/voucha.git}"
 DOMAIN="${DOMAIN:-voucha.incepture.dev}"
 APP_PORT="${APP_PORT:-41780}"
-REMOTE_DIR="${REMOTE_DIR:-\$HOME/apps/voucha}"
 SERVICE_NAME="${SERVICE_NAME:-voucha}"
 LAB_DIR="${LAB_DIR:-$HOME/Projects/voucha-lab}"
 LOCAL_ENV="${LOCAL_ENV:-$LAB_DIR/voucha/.env}"
@@ -28,26 +27,37 @@ usage() {
 Usage: $(basename "$0") <flag>
 
 Flags:
-  --deploy    First-time server setup (clone, build, systemd, Caddy/Nginx, TLS)
+  --deploy    First-time server setup (auto-installs deps, clone, build, systemd, proxy, TLS)
   --update    Pull latest main on $SSH_HOST, rebuild, restart, and health-check
   --status    Check systemd state, memory, disk, deployed commit, and HTTP health
   --backup    Download timestamped backup (.env, systemd, proxy, data) to $BACKUP_DIR
-  --env       Upload local $LOCAL_ENV to $SSH_HOST and restart service
+  --env       Upload local .env to $SSH_HOST and restart service
   --logs      Stream live journalctl logs for $SERVICE_NAME
   --restart   Restart $SERVICE_NAME on $SSH_HOST
   --help      Show this help
 EOF
 }
 
+find_local_env() {
+  for candidate in "$LOCAL_ENV" "$LAB_DIR/voucha/apps/web/.env.local" "$LAB_DIR/.env"; do
+    if [ -f "$candidate" ]; then
+      echo "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
 sync_env() {
-  if [ -f "$LOCAL_ENV" ]; then
-    echo "[env] Uploading $LOCAL_ENV -> $SSH_HOST:~/apps/voucha/.env (chmod 600)..."
+  local found_env=""
+  if found_env="$(find_local_env)"; then
+    echo "[env] Uploading $found_env -> $SSH_HOST:~/apps/voucha/.env (chmod 600)..."
     ssh "$SSH_HOST" "mkdir -p ~/apps/voucha"
-    scp -q "$LOCAL_ENV" "$SSH_HOST:~/apps/voucha/.env"
+    scp -q "$found_env" "$SSH_HOST:~/apps/voucha/.env"
     ssh "$SSH_HOST" "chmod 600 ~/apps/voucha/.env"
     echo "[env] Synced."
   else
-    echo "[env] Local $LOCAL_ENV not found — leaving remote .env untouched (or seeding from .env.example)."
+    echo "[env] No local .env found — leaving remote .env untouched (or seeding from .env.example)."
   fi
 }
 
@@ -63,9 +73,62 @@ APP_PORT="$3"
 SERVICE_NAME="$4"
 APP_DIR="$HOME/apps/voucha"
 
-echo "[1/5] Checking Node.js..."
-command -v node >/dev/null || { echo "Node.js not found on remote host." >&2; exit 1; }
-node -v
+# Load nvm/fnm/volta paths if present in non-interactive SSH shells
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+if [ -s "$HOME/.nvm/nvm.sh" ]; then
+  # shellcheck disable=SC1091
+  . "$HOME/.nvm/nvm.sh"
+fi
+
+echo "[1/5] Ensuring git, curl, and Node.js 20 LTS are installed..."
+install_pkg_base() {
+  if command -v apt-get >/dev/null 2>&1; then
+    sudo apt-get update -y
+    sudo apt-get install -y curl git ca-certificates gnupg
+  elif command -v dnf >/dev/null 2>&1; then
+    sudo dnf install -y curl git ca-certificates
+  elif command -v yum >/dev/null 2>&1; then
+    sudo yum install -y curl git ca-certificates
+  else
+    echo "Unsupported package manager — install curl, git, and Node.js 20 manually." >&2
+    exit 1
+  fi
+}
+
+if ! command -v git >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1; then
+  install_pkg_base
+fi
+
+NEED_NODE=0
+if ! command -v node >/dev/null 2>&1; then
+  NEED_NODE=1
+else
+  NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"
+  if [ "$NODE_MAJOR" -lt 18 ]; then
+    echo "Found Node.js v$(node -v) (< 18) — upgrading to Node.js 20 LTS..."
+    NEED_NODE=1
+  fi
+fi
+
+if [ "$NEED_NODE" -eq 1 ]; then
+  echo "Installing Node.js 20 LTS..."
+  if command -v apt-get >/dev/null 2>&1; then
+    install_pkg_base
+    curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+    sudo apt-get install -y nodejs
+  elif command -v dnf >/dev/null 2>&1; then
+    curl -fsSL https://rpm.nodesource.com/setup_20.x | sudo -E bash -
+    sudo dnf install -y nodejs
+  elif command -v yum >/dev/null 2>&1; then
+    curl -fsSL https://rpm.nodesource.com/setup_20.x | sudo -E bash -
+    sudo yum install -y nodejs
+  else
+    echo "Unsupported OS for automatic Node.js install." >&2
+    exit 1
+  fi
+fi
+
+echo "Using Node $(node -v) & npm $(npm -v)"
 
 echo "[2/5] Cloning or updating $APP_DIR..."
 mkdir -p "$HOME/apps"
@@ -160,11 +223,38 @@ EOF
     echo "Nginx config for $SERVICE_NAME already exists."
   fi
 else
-  echo "No Caddy or Nginx detected — configure your proxy manually to http://127.0.0.1:$APP_PORT."
+  echo "No Caddy or Nginx detected — installing Caddy for automatic HTTPS..."
+  if command -v apt-get >/dev/null 2>&1; then
+    sudo apt-get install -y debian-keyring debian-archive-keyring apt-transport-https
+    curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg --yes
+    curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list > /dev/null
+    sudo apt-get update -y
+    sudo apt-get install -y caddy
+    sudo tee -a /etc/caddy/Caddyfile > /dev/null << EOF
+
+$DOMAIN {
+    reverse_proxy 127.0.0.1:$APP_PORT
+}
+EOF
+    sudo systemctl enable --now caddy
+    sudo systemctl reload caddy
+    echo "Installed Caddy and configured $DOMAIN."
+  else
+    echo "Configure your reverse proxy manually to http://127.0.0.1:$APP_PORT."
+  fi
 fi
 
-sleep 2
-curl -fsS -o /dev/null -w "Local health (127.0.0.1:$APP_PORT/app): HTTP %{http_code}\n" "http://127.0.0.1:$APP_PORT/app"
+for i in $(seq 1 15); do
+  if curl -fsS -o /dev/null "http://127.0.0.1:$APP_PORT/app"; then
+    echo "Local health (127.0.0.1:$APP_PORT/app): HTTP 200 OK"
+    exit 0
+  fi
+  sleep 1
+done
+
+echo "WARNING: Service did not respond on 127.0.0.1:$APP_PORT within 15s — recent logs:" >&2
+sudo journalctl -u "${SERVICE_NAME}" -n 25 --no-pager >&2
+exit 1
 REMOTE
 }
 
@@ -175,6 +265,9 @@ set -euo pipefail
 APP_PORT="$1"
 SERVICE_NAME="$2"
 APP_DIR="$HOME/apps/voucha"
+
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
 
 cd "$APP_DIR"
 OLD_LOCK="$(sha256sum package-lock.json | awk '{print $1}')"
