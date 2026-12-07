@@ -14,8 +14,8 @@ Execute the remaining items in order below.
 
 ## Step 2 — Calibrate Dual-Gate Wash-Loop Threshold (NEXT) & Write 10-Wallet Validation Report
 *Blueprint Phase 2 & 6*
-- [ ] Tune `WASH_LOOP_DETECTED` in `packages/core` so a single tiny rapid scalp on a high-volume organic trader (e.g. `Schoen` at 86.1% ORPR / 321s hold) doesn't trigger an unconditional `STAGED_PNL_REFUSE` — require meaningful wash volume share (e.g., `>= 10%` of volume or `>= 2` pairs) while keeping true wash/staged wallets blocked.
-- [ ] Run and save a 10-real-wallet validation report (`voucha-lab/handoffs/validation-10-wallets.md`) spanning Pump.fun, letsbonk.fun, Meteora DBC, and Bags.fm.
+- [x] Tune `WASH_LOOP_DETECTED` in `packages/core` so a single tiny rapid scalp on a high-volume organic trader (e.g. `Schoen` at 86.1% ORPR / 321s hold) doesn't trigger an unconditional `STAGED_PNL_REFUSE` — require meaningful wash volume share (e.g., `>= 10%` of volume or `>= 2` pairs) while keeping true wash/staged wallets blocked.
+- [ ] *(Deferred to final pre-submission pass)* Run and save a 10-real-wallet validation report (`voucha-lab/handoffs/validation-10-wallets.md`) spanning Pump.fun, letsbonk.fun, Meteora DBC, and Bags.fm.
 
 ## Step 3 — Live End-to-End Screenshot-to-Audit OCR Testing
 *Upgrade 1*
@@ -42,7 +42,7 @@ Execute the remaining items in order below.
 
 ## Step 7 — Final README, 3-Minute Demo Video & Superteam Earn Submission (Before Dec 15, 23:59 UTC)
 *Blueprint Phase 6*
-- [ ] Finalize `voucha/README.md` with:
+- [ ] **Dec 14 (1 day before deadline):** Remove `packages/core/tests/opsec-readme.test.ts`, restore all CoinGecko/Long Tail keywords, and finalize `voucha/README.md` with:
   - `How CoinGecko API is used` (all 4 Solana wallet endpoints + token info + attribution)
   - `How Solana is used` (Memo v1 receipts, Actions/Blinks v2.2.1, x402 USDC gate, Anchor Verdict PDA, RPC PDA/funding checks)
   - Setup steps, `.env.example`, architecture diagram, and 2–4 real screenshots/GIFs of `https://voucha.incepture.dev`
