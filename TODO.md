@@ -6,13 +6,13 @@ Execute the remaining items in order below.
 
 ---
 
-## Step 1 — Replace Synthetic Leaderboard Seed with Real Mainnet Wallets + Persistent Storage (NEXT)
+## Step 1 — Replace Synthetic Leaderboard Seed with Real Mainnet Wallets + Persistent Storage (DONE)
 *Blueprint Phase 6 · Upgrade 2*
-- [ ] Replace the synthetic in-memory seed rows in `apps/web/src/lib/leaderboard.ts` with 15–20 real live-audited Solana mainnet wallets (balanced between **Safe to Copy** and **Fake PnL Caught**).
-- [ ] Persist leaderboard snapshots to a local JSON/SQLite store (e.g., `~/voucha/data/leaderboard.json`) so rankings survive `voucha.sh --update` / service restarts.
-- [ ] Add a staggered 6-hour background refresh script/systemd timer on `lightsail2` (~100–200 CoinGecko calls/cycle) so visitors browse real rankings with zero incremental API cost.
+- [x] Replace the synthetic in-memory seed rows in `apps/web/src/lib/leaderboard.ts` with 15–20 real live-audited Solana mainnet wallets (balanced between **Safe to Copy** and **Fake PnL Caught**).
+- [x] Persist leaderboard snapshots to a local JSON/SQLite store (e.g., `~/voucha/data/leaderboard.json`) so rankings survive `voucha.sh --update` / service restarts.
+- [x] Add a staggered 6-hour background refresh script/systemd timer on `lightsail2` (~100–200 CoinGecko calls/cycle) so visitors browse real rankings with zero incremental API cost.
 
-## Step 2 — Calibrate Dual-Gate Wash-Loop Threshold & Write 10-Wallet Validation Report
+## Step 2 — Calibrate Dual-Gate Wash-Loop Threshold (NEXT) & Write 10-Wallet Validation Report
 *Blueprint Phase 2 & 6*
 - [ ] Tune `WASH_LOOP_DETECTED` in `packages/core` so a single tiny rapid scalp on a high-volume organic trader (e.g. `Schoen` at 86.1% ORPR / 321s hold) doesn't trigger an unconditional `STAGED_PNL_REFUSE` — require meaningful wash volume share (e.g., `>= 10%` of volume or `>= 2` pairs) while keeping true wash/staged wallets blocked.
 - [ ] Run and save a 10-real-wallet validation report (`voucha-lab/handoffs/validation-10-wallets.md`) spanning Pump.fun, letsbonk.fun, Meteora DBC, and Bags.fm.

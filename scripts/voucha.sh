@@ -31,6 +31,7 @@ Flags:
   --update    Pull latest main on $SSH_HOST, rebuild, restart, and health-check
   --status    Check systemd state, memory, disk, deployed commit, and HTTP health
   --backup    Download timestamped backup (.env, systemd, proxy, data) to $BACKUP_DIR
+  --refresh   Run a staggered live leaderboard refresh on $SSH_HOST (and install 6h timer)
   --env       Upload local .env to $SSH_HOST and restart service
   --logs      Stream live journalctl logs for $SERVICE_NAME
   --restart   Restart $SERVICE_NAME on $SSH_HOST
@@ -368,6 +369,7 @@ APP_DIR="$HOME/voucha"
 STAGE="$(mktemp -d)"
 
 [ -f "$APP_DIR/.env" ] && cp "$APP_DIR/.env" "$STAGE/.env"
+[ -f "$APP_DIR/apps/web/data/leaderboard.json" ] && cp "$APP_DIR/apps/web/data/leaderboard.json" "$STAGE/leaderboard.json"
 [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ] && cp "/etc/systemd/system/${SERVICE_NAME}.service" "$STAGE/${SERVICE_NAME}.service"
 [ -f "/etc/caddy/Caddyfile" ] && cp "/etc/caddy/Caddyfile" "$STAGE/Caddyfile"
 [ -f "/etc/nginx/sites-available/${SERVICE_NAME}" ] && cp "/etc/nginx/sites-available/${SERVICE_NAME}" "$STAGE/nginx-${SERVICE_NAME}.conf"
@@ -383,11 +385,57 @@ REMOTE
   echo "[backup] Saved $LOCAL_TAR ($(du -h "$LOCAL_TAR" | awk '{print $1}'))"
 }
 
+cmd_refresh() {
+  echo "=== [refresh] Refreshing real mainnet leaderboard on $SSH_HOST & ensuring 6h timer ==="
+  ssh "$SSH_HOST" bash -s -- "$APP_PORT" "$SERVICE_NAME" << 'REMOTE'
+set -euo pipefail
+APP_PORT="$1"
+SERVICE_NAME="$2"
+APP_DIR="$HOME/voucha"
+
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
+NODE_BIN="$(command -v node)"
+
+# Install/update 6-hour systemd oneshot + timer
+sudo tee "/etc/systemd/system/${SERVICE_NAME}-refresh.service" > /dev/null << EOF
+[Unit]
+Description=Voucha 6-Hour Leaderboard Refresher
+After=${SERVICE_NAME}.service
+
+[Service]
+Type=oneshot
+User=$USER
+WorkingDirectory=$APP_DIR/apps/web
+Environment=VOUCHA_LOCAL_URL=http://127.0.0.1:$APP_PORT
+ExecStart=$NODE_BIN $APP_DIR/apps/web/scripts/refresh-leaderboard.mjs
+EOF
+
+sudo tee "/etc/systemd/system/${SERVICE_NAME}-refresh.timer" > /dev/null << EOF
+[Unit]
+Description=Run Voucha Leaderboard Refresher every 6 hours
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=6h
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now "${SERVICE_NAME}-refresh.timer"
+VOUCHA_LOCAL_URL="http://127.0.0.1:$APP_PORT" "$NODE_BIN" "$APP_DIR/apps/web/scripts/refresh-leaderboard.mjs"
+REMOTE
+}
+
 case "${1:-}" in
   --deploy)  cmd_deploy ;;
   --update)  cmd_update ;;
   --status)  cmd_status ;;
   --backup)  cmd_backup ;;
+  --refresh) cmd_refresh ;;
   --env)
     sync_env
     ssh "$SSH_HOST" "sudo systemctl restart ${SERVICE_NAME}"
