@@ -102,3 +102,7 @@ git -C voucha pull --ff-only
 ### ADR-017: Gemma 4 31B Primary + OpenRouter Free Vision Fallback for Screenshot OCR (2026-12-07)
 - **Decision:** Switch `POST /api/v1/audit/screenshot` from `gemini-2.5-flash` (capped at 20 RPD on free AI Studio quota) to `gemma-4-31b-it` (14,400 RPD, 30 RPM free) -> `gemma-4-26b-a4b-it` (14,400 RPD) -> `gemini-2.5-flash-lite` -> OpenRouter free vision models (`google/gemma-4-31b-it:free`, `qwen/qwen2.5-vl-72b-instruct:free`, `google/gemma-4-26b-a4b-it:free`).
 - **Details:** Places `inline_data` before prompt text per Gemma 4 multimodal best practices, omits `responseMimeType` on Gemma endpoints (stripping markdown fences safely), returns `extractionModel` for live benchmarking, and allows zero-code overrides via `GEMINI_VISION_MODELS` and `OPENROUTER_VISION_MODELS`.
+
+### ADR-018: 2-Wave Parallel Multi-Provider Race for Screenshot OCR (2026-12-07)
+- **Decision:** Replace sequential Google -> OpenRouter vision fallback in `POST /api/v1/audit/screenshot` with a 2-wave `Promise.any` parallel race (`9s` per-model timeout).
+- **Details:** Live 6-card probe confirmed `nvidia/nemotron-3.5-super-vl:free` extracted GMGN (`$55,810`, `6580%`) and `fomo.family` (`$765,894.85`, `59.11%`) accurately in ~8s, while sequential Google 503s caused 35s client timeouts before OpenRouter ran. Racing primary OpenRouter + Google in Wave 1 cuts latency from ~35s to ~4–8s and isolates Google 503 spikes.
