@@ -437,7 +437,31 @@ case "${1:-}" in
   --backup)  cmd_backup ;;
   --refresh) cmd_refresh ;;
   --env)
-    sync_env
+    if [ "${2:-}" = "set" ] && [ -n "${3:-}" ]; then
+      shift 2
+      for kv in "$@"; do
+        key="${kv%%=*}"
+        val="${kv#*=}"
+        if [ -z "$key" ] || [ "$key" = "$kv" ]; then
+          echo "[env] Invalid KEY=VALUE pair: $kv" >&2
+          exit 1
+        fi
+        ssh "$SSH_HOST" bash -s -- "$key" "$val" << 'REMOTE_ENV'
+set -euo pipefail
+KEY="$1"
+VAL="$2"
+ENV_FILE="$HOME/voucha/.env"
+touch "$ENV_FILE"
+chmod 600 "$ENV_FILE"
+sed -i "/^${KEY}=/d" "$ENV_FILE"
+printf '%s=%s
+' "$KEY" "$VAL" >> "$ENV_FILE"
+REMOTE_ENV
+        echo "[env] Set $key on $SSH_HOST:~/voucha/.env"
+      done
+    else
+      sync_env
+    fi
     ssh "$SSH_HOST" "sudo systemctl restart ${SERVICE_NAME}"
     echo "[env] Restarted $SERVICE_NAME."
     ;;
