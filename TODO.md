@@ -1,0 +1,50 @@
+# Voucha — Remaining Master TODO (Blueprint + Upgrades -> Dec 15 Submission)
+
+**Status as of Dec 7, 2026:** Core monorepo (`@voucha/core`, `@voucha/mcp`, `@voucha/solana`, `@voucha/copy-gate-bot`, `@voucha/web`) is built, passing 44/44 tests, and live at `https://voucha.incepture.dev` (`127.0.0.1:41780`) with a working CoinGecko Analyst API key and 3 real live-audited Solana mainnet example wallets.
+
+Execute the remaining items in order below.
+
+---
+
+## Step 1 — Replace Synthetic Leaderboard Seed with Real Mainnet Wallets + Persistent Storage (NEXT)
+*Blueprint Phase 6 · Upgrade 2*
+- [ ] Replace the synthetic in-memory seed rows in `apps/web/src/lib/leaderboard.ts` with 15–20 real live-audited Solana mainnet wallets (balanced between **Safe to Copy** and **Fake PnL Caught**).
+- [ ] Persist leaderboard snapshots to a local JSON/SQLite store (e.g., `~/voucha/data/leaderboard.json`) so rankings survive `voucha.sh --update` / service restarts.
+- [ ] Add a staggered 6-hour background refresh script/systemd timer on `lightsail2` (~100–200 CoinGecko calls/cycle) so visitors browse real rankings with zero incremental API cost.
+
+## Step 2 — Calibrate Dual-Gate Wash-Loop Threshold & Write 10-Wallet Validation Report
+*Blueprint Phase 2 & 6*
+- [ ] Tune `WASH_LOOP_DETECTED` in `packages/core` so a single tiny rapid scalp on a high-volume organic trader (e.g. `Schoen` at 86.1% ORPR / 321s hold) doesn't trigger an unconditional `STAGED_PNL_REFUSE` — require meaningful wash volume share (e.g., `>= 10%` of volume or `>= 2` pairs) while keeping true wash/staged wallets blocked.
+- [ ] Run and save a 10-real-wallet validation report (`voucha-lab/handoffs/validation-10-wallets.md`) spanning Pump.fun, letsbonk.fun, Meteora DBC, and Bags.fm.
+
+## Step 3 — Live End-to-End Screenshot-to-Audit OCR Testing
+*Upgrade 1*
+- [ ] Add `GEMINI_API_KEY` to `.env` and push to `lightsail2` via `voucha.sh --env`.
+- [ ] Test 3 real PnL screenshots (Axiom, GMGN, Photon/BullX) on `https://voucha.incepture.dev/app` and verify live structured extraction, editable claim chips, and all claim verdicts (`CLAIM_VERIFIED`, `CLAIM_EXAGGERATED`, `TRANSFER_SEEDED_CAP`, `FABRICATED_SCREENSHOT`).
+
+## Step 4 — Verify Real Onchain Solana Proof & Live Blink Card
+*Blueprint Phase 4 · Upgrade 3*
+- [ ] Anchor at least one real Voucha Memo v1 verdict receipt on Solana Devnet (or Mainnet) and record the Solscan transaction link for the README and demo video.
+- [ ] Optionally deploy `packages/solana/programs/voucha_verdict/src/lib.rs` to Solana Devnet and set the real `VOUCHA_VERDICT_PROGRAM_ID` in `.env`.
+- [ ] Verify the live Blink action URL on `dial.to`:
+  `https://dial.to/?action=solana-action:https%3A%2F%2Fvoucha.incepture.dev%2Fapi%2Factions%2Fvoucha%2FASVzakePP6GNg9r95d4LPZHJDMXun6L6E4um4pu5ybJk`
+
+## Step 5 — Closed-Loop Copy-Trade Bot Live Run (MCP + x402 + Jupiter Quote)
+*Blueprint Phase 5 · Upgrade 5*
+- [ ] Run `apps/copy-gate-bot` live against `https://voucha.incepture.dev/api/v1/gate` using the real mainnet wallets (`Naruza` -> `ALLOW` + bounded Jupiter quote; `Oracle Dev` & `Cupsey` -> `BLOCK` with verifiable refusal receipt).
+- [ ] Verify `X402_ENABLED=true` devnet `$0.01 USDC` HTTP `402` challenge/settlement flow for the demo clip.
+
+## Step 6 — Pre-Production Polish & Popular Traders Picker
+*User Reminder · Polish*
+- [ ] Add the curated **Popular Solana Traders** quick-audit picker (linked to real Kolscan/public KOL wallets) before public launch.
+- [ ] Double-check CoinGecko API attribution (`Data powered by CoinGecko API`) is clearly visible on `/`, `/app`, `/app/leaderboard`, and MCP/CLI outputs per hackathon rules.
+- [ ] Verify mobile responsiveness (`< 860px`) and Liquid Glass controls on `https://voucha.incepture.dev`.
+
+## Step 7 — Final README, 3-Minute Demo Video & Superteam Earn Submission (Before Dec 15, 23:59 UTC)
+*Blueprint Phase 6*
+- [ ] Finalize `voucha/README.md` with:
+  - `How CoinGecko API is used` (all 4 Solana wallet endpoints + token info + attribution)
+  - `How Solana is used` (Memo v1 receipts, Actions/Blinks v2.2.1, x402 USDC gate, Anchor Verdict PDA, RPC PDA/funding checks)
+  - Setup steps, `.env.example`, architecture diagram, and 2–4 real screenshots/GIFs of `https://voucha.incepture.dev`
+- [ ] Record 3-minute demo video tailored to **Long Tail: AI Agents with CoinGecko Data** (autonomous loop first: live wallet + screenshot audit -> grounded CoinGecko SHA-256 proof -> onchain Memo/Blink -> copy-trade bot blocking staged whale & allowing verified trader).
+- [ ] Submit live URL (`https://voucha.incepture.dev`), public GitHub repo, and demo video on Superteam Earn before **Dec 15, 2026 (23:59 UTC)**.

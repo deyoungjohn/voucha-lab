@@ -256,8 +256,9 @@ EOF
   fi
 fi
 
-for i in $(seq 1 15); do
-  if curl -fsS -o /dev/null "http://127.0.0.1:$APP_PORT/app"; then
+sleep 2
+for i in $(seq 1 20); do
+  if curl -fsS -o /dev/null "http://127.0.0.1:$APP_PORT/app" 2>/dev/null; then
     echo "Local health (127.0.0.1:$APP_PORT/app): HTTP 200 OK"
     exit 0
   fi
@@ -303,8 +304,9 @@ fi
 npm run build
 sudo systemctl restart "${SERVICE_NAME}"
 
-for i in $(seq 1 15); do
-  if curl -fsS -o /dev/null "http://127.0.0.1:$APP_PORT/app"; then
+sleep 2
+for i in $(seq 1 20); do
+  if curl -fsS -o /dev/null "http://127.0.0.1:$APP_PORT/app" 2>/dev/null; then
     echo "[update] Live! Commit: $(git log -1 --oneline)"
     exit 0
   fi
