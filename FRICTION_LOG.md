@@ -162,3 +162,10 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Root Cause:** Free Google Gemma 4 servers were saturated (`503`), two fallback IDs were retired (`404`), and `maxOutputTokens: 300` truncated Gemma 4's thinking output before JSON completion.
 - **Fix / Mitigation:** Queried live OpenRouter `/api/v1/models` catalog, added independent-provider `nvidia/nemotron-3.5-super-vl:free` and `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` + `gemini-3-flash-preview`, and raised output cap to `1024` tokens with `12s` per-model timeout.
 - **Status:** Resolved (ready for re-benchmark after deploy).
+
+### FL-022: Blink Metadata Emitted `localhost:41780` Icon URL & 46 Repeated Flags Behind Reverse Proxy (2026-12-07)
+- **Repo / Component:** `voucha` / `apps/web/src/app/api/actions/voucha/[wallet]/route.ts` & `packages/solana/src/blinks.ts`
+- **Symptom / Assumption:** Live Step 4 probe of `GET /api/actions/voucha/[wallet]` returned `icon: https://localhost:41780/voucha-blink-icon.png` (missing PNG + internal loopback host) and listed `TRANSFER_SEEDED_SUPPLY` 46 times in the Blink description.
+- **Root Cause:** Route used `request.nextUrl.origin` without inspecting `x-forwarded-host`/`x-forwarded-proto`, `/public/voucha-blink-icon.png` had not been materialized yet, and `blinks.ts` joined raw flag codes without grouping.
+- **Fix / Mitigation:** Resolved public origin from `NEXT_PUBLIC_SITE_URL` / `x-forwarded-host`, generated crisp 512×512 `apps/web/public/voucha-blink-icon.png`, and deduplicated Blink flags (showing `"0 blocking flags"` for `VERIFIED_COPYABLE`).
+- **Status:** Resolved.
