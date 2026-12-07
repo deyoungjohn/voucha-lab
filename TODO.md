@@ -37,7 +37,7 @@ Execute the remaining items in order below.
 
 ## Step 5b — External Integrations & Live Mainnet x402 (IN PROGRESS)
 - [x] Build local Mainnet agent wallet generator (`wallet:create`), real Mainnet SPL USDC `onchainVerifier` on `/api/v1/gate/[wallet]?x402=mainnet`, and live `demo:x402-mainnet` runner.
-- [ ] Set real `X402_PAY_TO_ADDRESS` in `.env`, fund agent wallet (`~0.005 SOL` + `0.10 USDC`), run `demo:x402-mainnet`, and record the Mainnet Solana Explorer tx link.
+- [x] Live Solana Mainnet x402 `$0.01 USDC` autonomous agent payment confirmed & verified onchain via RPC (`HTTP 402` -> SPL USDC transfer -> `HTTP 200 paid_x402` -> `ALLOW` + Jupiter quote `0.05 SOL -> 2.9679 USDC`): `https://explorer.solana.com/tx/jPYyqijgXJfkQcSYaKWmDDrJfaSLEKqhfjajCPK6vt91oAZKFJBi4zTSP5X9Gdjii6ownH7XX6Juho6yLMZDSia`
 - [ ] Build Telegram `@vouchabot` (`POST /api/telegram/webhook`) supporting group screenshot/wallet replies, inline `@vouchabot <wallet>` in personal chats/groups, and DM forwarding.
 
 ## Step 6 — Pre-Production Polish & Popular Traders Picker (NEXT)

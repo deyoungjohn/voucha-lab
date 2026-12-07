@@ -91,3 +91,7 @@ This file is the canonical running log of workspace state, changes, decisions, b
 - Added `packages/solana/src/x402-onchain.ts` (SPL USDC ATA derivation, `CreateIdempotent` + `TransferChecked`, and real Solana Mainnet RPC `createSolanaOnchainX402Verifier`).
 - `/api/v1/gate/[wallet]?x402=mainnet` enforces real onchain Mainnet USDC (`EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`, `>= $0.01`) settlement to `X402_PAY_TO_ADDRESS` (refuses with `503` if placeholder treasury is still set).
 - Added `npm run wallet:create`, `wallet:balance`, and `demo:x402-mainnet` in `apps/copy-gate-bot` (stores local keypair at `~/.voucha/agent-wallet.json` with `chmod 600`).
+
+### Live Solana Mainnet x402 Payment Confirmed (2026-12-08)
+- Autonomous agent (`3tsrFn4AgWfpPm5gB2CaxKLY6qQtFiJGu6NyxyqvX6V8`) paid real `$0.01` Mainnet USDC to treasury (`9T3y4oaQYcab5RDMS9zU7qpg5uosNfEkN4FsvSgbYqvu`), verified onchain by `https://voucha.incepture.dev/api/v1/gate/...?x402=mainnet`, unlocked `VERIFIED_COPYABLE (ALLOW)` for `Naruza` (`86.8%` ORPR, `2832s` hold), and fetched bounded Jupiter quote (`0.05 SOL -> 2.9679 USDC`, `0%` impact).
+- Mainnet Solana Explorer Tx: `https://explorer.solana.com/tx/jPYyqijgXJfkQcSYaKWmDDrJfaSLEKqhfjajCPK6vt91oAZKFJBi4zTSP5X9Gdjii6ownH7XX6Juho6yLMZDSia`
