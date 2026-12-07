@@ -95,3 +95,7 @@ This file is the canonical running log of workspace state, changes, decisions, b
 ### Live Solana Mainnet x402 Payment Confirmed (2026-12-08)
 - Autonomous agent (`3tsrFn4AgWfpPm5gB2CaxKLY6qQtFiJGu6NyxyqvX6V8`) paid real `$0.01` Mainnet USDC to treasury (`9T3y4oaQYcab5RDMS9zU7qpg5uosNfEkN4FsvSgbYqvu`), verified onchain by `https://voucha.incepture.dev/api/v1/gate/...?x402=mainnet`, unlocked `VERIFIED_COPYABLE (ALLOW)` for `Naruza` (`86.8%` ORPR, `2832s` hold), and fetched bounded Jupiter quote (`0.05 SOL -> 2.9679 USDC`, `0%` impact).
 - Mainnet Solana Explorer Tx: `https://explorer.solana.com/tx/jPYyqijgXJfkQcSYaKWmDDrJfaSLEKqhfjajCPK6vt91oAZKFJBi4zTSP5X9Gdjii6ownH7XX6Juho6yLMZDSia`
+
+### Telegram `@thevouchabot` Integration (2026-12-08)
+- Added zero-extra-RAM Next.js webhook `POST /api/telegram/webhook` (`apps/web/src/app/api/telegram/webhook/route.ts`) + helper `apps/web/src/lib/telegram.ts` + `npm run telegram:setup --workspace=@voucha/web`.
+- Supports: (1) DM wallet & screenshot audits, (2) Group replies/tags (`@thevouchabot` or `/vouch` on a wallet or PnL screenshot), and (3) Inline `@thevouchabot <wallet>` in any personal chat or group with clickable `Open Full Proof on Voucha` button.
