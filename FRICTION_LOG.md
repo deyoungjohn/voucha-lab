@@ -141,3 +141,10 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Root Cause:** `position: absolute` tooltip popovers inside scrollable containers expanded container scroll dimensions.
 - **Fix / Mitigation:** Portaled `GlassTooltip` into `document.body` using `position: fixed` computed from `getBoundingClientRect()`, clamped inside viewport bounds `[12px, innerWidth - 260px]` with automatic top/bottom flip.
 - **Status:** Resolved.
+
+### FL-019: Intermittent CoinGecko HTTP 400 on `/trades` Near Minute Boundary (2026-12-07)
+- **Repo / Component:** `voucha` / `packages/core/src/coingecko-client.ts`
+- **Symptom / Assumption:** Clicking an audit near the start of a minute occasionally returned `CoinGecko API request failed (400) for .../trades?from=...&to=...`.
+- **Root Cause:** `windowTo` was computed directly from `Date.now()` (`toISOString().slice(0, 16)`), which fails CoinGecko's future-timestamp check whenever server clock skew puts `to` even slightly ahead of CoinGecko's clock.
+- **Fix / Mitigation:** Buffered `windowTo` 5 minutes behind `Date.now()` with a safe 29-day window, plus an automatic 400 fallback retrying `/trades` without `from`/`to`.
+- **Status:** Resolved.
