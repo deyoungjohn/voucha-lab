@@ -19,8 +19,9 @@ Execute the remaining items in order below.
 
 ## Step 3 — Live End-to-End Screenshot-to-Audit OCR Testing
 *Upgrade 1*
-- [ ] Add `GEMINI_API_KEY` to `.env` and push to `lightsail2` via `voucha.sh --env`.
-- [ ] Test 3 real PnL screenshots (Axiom, GMGN, Photon/BullX) on `https://voucha.incepture.dev/app` and verify live structured extraction, editable claim chips, and all claim verdicts (`CLAIM_VERIFIED`, `CLAIM_EXAGGERATED`, `TRANSFER_SEEDED_CAP`, `FABRICATED_SCREENSHOT`).
+- [x] Wired Gemma 4 31B (`gemma-4-31b-it`) default + Gemma 4 26B + OpenRouter free vision fallback in `POST /api/v1/audit/screenshot`.
+- [ ] Add `GEMINI_API_KEY` (and optional `OPENROUTER_API_KEY`) to `.env` and push via `voucha.sh --env`.
+- [ ] Benchmark 50+ real X PnL screenshots (Axiom, GMGN, Photon, BullX, Trojan) on `https://voucha.incepture.dev/app` and verify live structured extraction, editable claim chips, and all claim verdicts (`CLAIM_VERIFIED`, `CLAIM_EXAGGERATED`, `TRANSFER_SEEDED_CAP`, `FABRICATED_SCREENSHOT`).
 
 ## Step 4 — Verify Real Onchain Solana Proof & Live Blink Card
 *Blueprint Phase 4 · Upgrade 3*

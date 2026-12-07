@@ -113,3 +113,31 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Root Cause:** External `<link href="https://fonts.googleapis.com/...">` triggers Next.js build-time font optimization over the network, which fails in restricted or flaky network environments.
 - **Fix / Mitigation:** Bundled `@fontsource-variable/inter` and `@fontsource-variable/jetbrains-mono` directly into `apps/web` (imported in `layout.tsx`), updated `--font-sans` / `--font-mono` in `globals.css`, and removed all external Google Fonts links. Zero network calls required for fonts at build or runtime.
 - **Status:** Resolved.
+
+### FL-015: HiDPI WebGL Canvas Overflow on Liquid Glass Slider & Switch (2026-12-06)
+- **Repo / Component:** `voucha` / `apps/web/src/components/liquid-glass/` (`GlassRangeSlider.tsx`, `GlassSwitch.tsx`)
+- **Symptom / Assumption:** Slider and switch WebGL canvases rendered at 2× physical size on Retina displays, overflowing across adjacent grid columns and covering labels.
+- **Root Cause:** `useGlassCanvas` sizes the backing buffer by `dpr` (`2×`), but explicit CSS `width` and `height` in logical pixels were omitted from `<canvas style={{...}}>`.
+- **Fix / Mitigation:** Added exact official CSS `width`/`height` px styles and `stretchX`/`stretchY`/`shiftX` physics from `liquidglass.onemorethink.dev`, and mounted `<GlassStyles />` + `className="dark"` in root `layout.tsx`.
+- **Status:** Resolved.
+
+### FL-016: GlassTabs Flashed Solid White for ~3s on Click (2026-12-06)
+- **Repo / Component:** `voucha` / `apps/web/src/app/globals.css` (`.lg-tab-highlight`)
+- **Symptom / Assumption:** Clicking a tab caused the travelling `GlassLens` pill to turn opaque white over white text while settling.
+- **Root Cause:** `GlassLens` reads `engine.resolveColor(getComputedStyle(hl).backgroundColor)` without alpha; `rgba(255, 255, 255, 0.16)` resolved as opaque RGB `(255, 255, 255)`.
+- **Fix / Mitigation:** Changed `.lg-tab-highlight` to opaque `#2b2d35` and `.lg-tabs-rail` to opaque `#141518`.
+- **Status:** Resolved.
+
+### FL-017: `showcase.ts` Array-Index Hijack Overwrote Real Mainnet Wallets in Leaderboard (2026-12-07)
+- **Repo / Component:** `voucha` / `apps/web/src/lib/showcase.ts` & `LeaderboardView.tsx`
+- **Symptom / Assumption:** Clicking `Open` on `Naruza` or `Toxic weast` in the Leaderboard dropped `Safe to Copy` from `2` to `0`, and `Toxic weast` displayed a red `Fake PnL` badge despite being in `Safe to Copy`.
+- **Root Cause:** `showcase.ts` matched `SHOWCASE_PRESETS[0..2]` by index before checking `COINGECKO_API_KEY`, returning synthetic `STAGED_PNL_REFUSE` / `Sniper` fixtures for real wallets and persisting them to `data/leaderboard.json`. Separately, `LeaderboardView.tsx` derived its status badge from `row.primaryFlag` instead of `row.verdict`.
+- **Fix / Mitigation:** Scoped offline showcase fixtures strictly to legacy vanity addresses (`DEhkPX...`, `Sn1pEr...`, `0rgTrd...`) so all real mainnet wallets always audit live; updated `LeaderboardView.tsx` to render badges strictly from `row.verdict`.
+- **Status:** Resolved.
+
+### FL-018: Edge Tooltips Triggered Horizontal & Vertical Scrollbars (2026-12-07)
+- **Repo / Component:** `voucha` / `apps/web/src/components/liquid-glass/GlassTooltip.tsx`
+- **Symptom / Assumption:** Hovering `?` tooltips near table or card edges spawned scrollbars inside `.table-wrap` and `.panel`.
+- **Root Cause:** `position: absolute` tooltip popovers inside scrollable containers expanded container scroll dimensions.
+- **Fix / Mitigation:** Portaled `GlassTooltip` into `document.body` using `position: fixed` computed from `getBoundingClientRect()`, clamped inside viewport bounds `[12px, innerWidth - 260px]` with automatic top/bottom flip.
+- **Status:** Resolved.
