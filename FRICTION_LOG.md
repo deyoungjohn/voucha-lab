@@ -148,3 +148,10 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Root Cause:** `windowTo` was computed directly from `Date.now()` (`toISOString().slice(0, 16)`), which fails CoinGecko's future-timestamp check whenever server clock skew puts `to` even slightly ahead of CoinGecko's clock.
 - **Fix / Mitigation:** Buffered `windowTo` 5 minutes behind `Date.now()` with a safe 29-day window, plus an automatic 400 fallback retrying `/trades` without `from`/`to`.
 - **Status:** Resolved.
+
+### FL-020: Gemma 4 31B Thinking Latency & Missing Per-Model Timeouts in Screenshot OCR Benchmark (2026-12-07)
+- **Repo / Component:** `voucha` / `apps/web/src/app/api/v1/audit/screenshot/route.ts`
+- **Symptom / Assumption:** Benchmarking 12 diverse real X PnL screenshots from the 95-image `voucha-pnl-screenshots.zip` set against `voucha.incepture.dev` timed out at 30s on 8/12 requests, while `openrouter:google/gemma-4-26b-a4b-it:free` succeeded in 10.7s.
+- **Root Cause:** Sequential 6-model fallback chain had no per-model timeout, and dense `gemma-4-31b-it` with unconstrained thinking/output tokens exceeded 16K TPM / 30s latency.
+- **Fix / Mitigation:** Added `AbortSignal.timeout(10_000)` per model, capped `maxOutputTokens: 300`, prioritized fast MoE `gemma-4-26b-a4b-it` ahead of `gemma-4-31b-it`, and returned `extractionAttempts` diagnostics. Also fixed `VERIFIED_COPYABLE` UI showing red flag titles and removed the visible scrollbar in `GlassSelect`.
+- **Status:** Resolved (ready for full 95-image re-benchmark after deploy).
