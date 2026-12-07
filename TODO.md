@@ -23,14 +23,13 @@ Execute the remaining items in order below.
 - [x] Added `GEMINI_API_KEY` and `OPENROUTER_API_KEY` and upgraded to 2-wave parallel race (`ADR-018`).
 - [x] Live 10-card multi-platform benchmark verified 8/10 (80%, 7.2s–16.9s, zero timeouts) across Axiom, GMGN, Trojan, Jupiter, fomo.family, and Padre. on `https://voucha.incepture.dev/app` and verify live structured extraction, editable claim chips, and all claim verdicts (`CLAIM_VERIFIED`, `CLAIM_EXAGGERATED`, `TRANSFER_SEEDED_CAP`, `FABRICATED_SCREENSHOT`).
 
-## Step 4 — Verify Real Onchain Solana Proof & Live Blink Card (IN PROGRESS — Blink & POST tx verified; ready for 1-click Phantom Devnet sign)
+## Step 4 — Verify Real Onchain Solana Proof & Live Blink Card (DONE — Live Devnet Memo Tx Confirmed)
 *Blueprint Phase 4 · Upgrade 3*
-- [ ] Anchor at least one real Voucha Memo v1 verdict receipt on Solana Devnet (or Mainnet) and record the Solscan transaction link for the README and demo video.
-- [ ] Optionally deploy `packages/solana/programs/voucha_verdict/src/lib.rs` to Solana Devnet and set the real `VOUCHA_VERDICT_PROGRAM_ID` in `.env`.
-- [ ] Verify the live Blink action URL on `dial.to`:
-  `https://dial.to/?action=solana-action:https%3A%2F%2Fvoucha.incepture.dev%2Fapi%2Factions%2Fvoucha%2FASVzakePP6GNg9r95d4LPZHJDMXun6L6E4um4pu5ybJk`
+- [x] Anchored real Voucha Memo v1 verdict receipt on Solana Devnet directly from `https://voucha.incepture.dev/app` via browser wallet signing: `https://explorer.solana.com/tx/4zJTKXXpSZzCz9xJixoQGH1NbuhSGYcDJygdr3hSrzVu4xAghRQ2PRjgaUs3xXZWY4mSzbvk15zSbxY36knsCejL?cluster=devnet`
+- [x] Verified `/actions.json`, `GET`/`POST /api/actions/voucha/[wallet]`, and `512x512` `voucha-blink-icon.png` returning `HTTP 200` with Solana Actions `2.2.1` CORS headers (`dial.to` itself was paused on Vercel `503 DEPLOYMENT_PAUSED` on Dec 7, 2026; in-app signing hits the exact same `POST /api/actions/voucha/[wallet]` Blink endpoint).
+- [ ] *(Optional)* Deploy `packages/solana/programs/voucha_verdict/src/lib.rs` to Solana Devnet and set `VOUCHA_VERDICT_PROGRAM_ID` in `.env`.
 
-## Step 5 — Closed-Loop Copy-Trade Bot Live Run (MCP + x402 + Jupiter Quote)
+## Step 5 — Closed-Loop Copy-Trade Bot Live Run (NEXT — MCP + x402 + Jupiter Quote)
 *Blueprint Phase 5 · Upgrade 5*
 - [ ] Run `apps/copy-gate-bot` live against `https://voucha.incepture.dev/api/v1/gate` using the real mainnet wallets (`Naruza` -> `ALLOW` + bounded Jupiter quote; `Oracle Dev` & `Cupsey` -> `BLOCK` with verifiable refusal receipt).
 - [ ] Verify `X402_ENABLED=true` devnet `$0.01 USDC` HTTP `402` challenge/settlement flow for the demo clip.
