@@ -29,12 +29,13 @@ Execute the remaining items in order below.
 - [x] Verified `/actions.json`, `GET`/`POST /api/actions/voucha/[wallet]`, and `512x512` `voucha-blink-icon.png` returning `HTTP 200` with Solana Actions `2.2.1` CORS headers (`dial.to` itself was paused on Vercel `503 DEPLOYMENT_PAUSED` on Dec 7, 2026; in-app signing hits the exact same `POST /api/actions/voucha/[wallet]` Blink endpoint).
 - [ ] *(Optional)* Deploy `packages/solana/programs/voucha_verdict/src/lib.rs` to Solana Devnet and set `VOUCHA_VERDICT_PROGRAM_ID` in `.env`.
 
-## Step 5 — Closed-Loop Copy-Trade Bot Live Run (NEXT — MCP + x402 + Jupiter Quote)
+## Step 5 — Closed-Loop Copy-Trade Bot Live Run (DONE — Live Gate + Jupiter Quote + x402 Verified)
 *Blueprint Phase 5 · Upgrade 5*
-- [ ] Run `apps/copy-gate-bot` live against `https://voucha.incepture.dev/api/v1/gate` using the real mainnet wallets (`Naruza` -> `ALLOW` + bounded Jupiter quote; `Oracle Dev` & `Cupsey` -> `BLOCK` with verifiable refusal receipt).
-- [ ] Verify `X402_ENABLED=true` devnet `$0.01 USDC` HTTP `402` challenge/settlement flow for the demo clip.
+- [x] Added `npm run demo:live --workspace=@voucha/copy-gate-bot` (`apps/copy-gate-bot/src/demo-live.ts`) and upgraded `/api/v1/gate/[wallet]` (deduplicated flags + `?x402=1` demo challenge mode).
+- [x] Verified live against `https://voucha.incepture.dev/api/v1/gate` + `https://lite-api.jup.ag/swap/v1/quote`: `Naruza` -> `ALLOW` (`86.8%` ORPR, `2832s` hold) + bounded Jupiter quote (`0.25 SOL` capped to `0.05 SOL` -> `2.9741 USDC`, `<=150bps` slippage, `0%` impact); `Cupsey` (`46.4%`, `MIXED_PROVENANCE`) & `Oracle Dev` (`5.5%`, `STAGED_PNL_REFUSE`) -> `BLOCK` before routing (`0 SOL` risked).
+- [x] Verified x402 `$0.01 USDC` (`10000` atomic units, Devnet mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`) HTTP `402` challenge -> `X-PAYMENT` `200 OK` settlement -> replay `402` rejection.
 
-## Step 6 — Pre-Production Polish & Popular Traders Picker
+## Step 6 — Pre-Production Polish & Popular Traders Picker (NEXT)
 *User Reminder · Polish*
 - [ ] Add the curated **Popular Solana Traders** quick-audit picker (linked to real Kolscan/public KOL wallets) before public launch.
 - [ ] Double-check CoinGecko API attribution (`Data powered by CoinGecko API`) is clearly visible on `/`, `/app`, `/app/leaderboard`, and MCP/CLI outputs per hackathon rules.

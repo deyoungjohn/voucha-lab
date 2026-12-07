@@ -79,3 +79,10 @@ This file is the canonical running log of workspace state, changes, decisions, b
 ### Live Solana Devnet Proof Anchor (2026-12-07)
 - Confirmed Voucha Memo v1 attestation transaction on Solana Devnet: `https://explorer.solana.com/tx/4zJTKXXpSZzCz9xJixoQGH1NbuhSGYcDJygdr3hSrzVu4xAghRQ2PRjgaUs3xXZWY4mSzbvk15zSbxY36knsCejL?cluster=devnet`
 - Proof modal now hides Memo Payload & CoinGecko Payload Citations behind a smooth `See more` pop-over, morphs into a compact Anchored modal after signing, and links directly to Solana Explorer.
+
+### Step 5 Closed-Loop Copy-Trade Bot Live Verification (2026-12-07)
+- `npm run demo:live --workspace=@voucha/copy-gate-bot` verified live against `https://voucha.incepture.dev/api/v1/gate/[wallet]` and `https://lite-api.jup.ag/swap/v1/quote`:
+  - `Naruza` -> `ALLOW` (`VERIFIED_COPYABLE`, `86.8%` ORPR, `2832s` hold) -> bounded Jupiter quote (`0.05 SOL` cap -> `2.9741 USDC`, `0%` impact, `2` routes)
+  - `Cupsey` -> `BLOCK` (`MIXED_PROVENANCE`, `46.4%` ORPR) -> refused before routing
+  - `Oracle Dev` -> `BLOCK` (`STAGED_PNL_REFUSE`, `5.5%` ORPR) -> refused before routing
+- `/api/v1/gate/[wallet]` now deduplicates flags and supports `?x402=1` (`VOUCHA_X402_DEMO=1`) for live HTTP `402` `$0.01 USDC` Devnet challenge/settlement demos without blocking free-tier users.
