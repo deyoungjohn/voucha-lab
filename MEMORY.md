@@ -86,3 +86,8 @@ This file is the canonical running log of workspace state, changes, decisions, b
   - `Cupsey` -> `BLOCK` (`MIXED_PROVENANCE`, `46.4%` ORPR) -> refused before routing
   - `Oracle Dev` -> `BLOCK` (`STAGED_PNL_REFUSE`, `5.5%` ORPR) -> refused before routing
 - `/api/v1/gate/[wallet]` now deduplicates flags and supports `?x402=1` (`VOUCHA_X402_DEMO=1`) for live HTTP `402` `$0.01 USDC` Devnet challenge/settlement demos without blocking free-tier users.
+
+### Mainnet x402 Agent Wallet & Onchain Verifier (2026-12-07)
+- Added `packages/solana/src/x402-onchain.ts` (SPL USDC ATA derivation, `CreateIdempotent` + `TransferChecked`, and real Solana Mainnet RPC `createSolanaOnchainX402Verifier`).
+- `/api/v1/gate/[wallet]?x402=mainnet` enforces real onchain Mainnet USDC (`EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`, `>= $0.01`) settlement to `X402_PAY_TO_ADDRESS` (refuses with `503` if placeholder treasury is still set).
+- Added `npm run wallet:create`, `wallet:balance`, and `demo:x402-mainnet` in `apps/copy-gate-bot` (stores local keypair at `~/.voucha/agent-wallet.json` with `chmod 600`).

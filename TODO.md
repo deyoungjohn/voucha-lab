@@ -35,6 +35,11 @@ Execute the remaining items in order below.
 - [x] Verified live against `https://voucha.incepture.dev/api/v1/gate` + `https://lite-api.jup.ag/swap/v1/quote`: `Naruza` -> `ALLOW` (`86.8%` ORPR, `2832s` hold) + bounded Jupiter quote (`0.25 SOL` capped to `0.05 SOL` -> `2.9741 USDC`, `<=150bps` slippage, `0%` impact); `Cupsey` (`46.4%`, `MIXED_PROVENANCE`) & `Oracle Dev` (`5.5%`, `STAGED_PNL_REFUSE`) -> `BLOCK` before routing (`0 SOL` risked).
 - [x] Verified x402 `$0.01 USDC` (`10000` atomic units, Devnet mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`) HTTP `402` challenge -> `X-PAYMENT` `200 OK` settlement -> replay `402` rejection.
 
+## Step 5b — External Integrations & Live Mainnet x402 (IN PROGRESS)
+- [x] Build local Mainnet agent wallet generator (`wallet:create`), real Mainnet SPL USDC `onchainVerifier` on `/api/v1/gate/[wallet]?x402=mainnet`, and live `demo:x402-mainnet` runner.
+- [ ] Set real `X402_PAY_TO_ADDRESS` in `.env`, fund agent wallet (`~0.005 SOL` + `0.10 USDC`), run `demo:x402-mainnet`, and record the Mainnet Solana Explorer tx link.
+- [ ] Build Telegram `@vouchabot` (`POST /api/telegram/webhook`) supporting group screenshot/wallet replies, inline `@vouchabot <wallet>` in personal chats/groups, and DM forwarding.
+
 ## Step 6 — Pre-Production Polish & Popular Traders Picker (NEXT)
 *User Reminder · Polish*
 - [ ] Add the curated **Popular Solana Traders** quick-audit picker (linked to real Kolscan/public KOL wallets) before public launch.
