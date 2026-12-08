@@ -44,7 +44,7 @@ Execute the remaining items in order below.
 *User Reminder · Polish*
 - [ ] Add the curated **Popular Solana Traders** quick-audit picker (linked to real Kolscan/public KOL wallets) before public launch.
 - [ ] Double-check CoinGecko API attribution (`Data powered by CoinGecko API`) is clearly visible on `/`, `/app`, `/app/leaderboard`, and MCP/CLI outputs per hackathon rules.
-- [ ] Verify mobile responsiveness (`< 860px`) and Liquid Glass controls on `https://voucha.incepture.dev`.
+- [x] Overhauled mobile responsiveness (`<= 640px`), fixed `Settings` popover viewport clamping, added neutral `INSUFFICIENT_ACTIVITY` tier, and renamed `Claimed` -> `Reported` on wallet audits.
 
 ## Step 7 — Final README, 3-Minute Demo Video & Superteam Earn Submission (Before Dec 15, 23:59 UTC)
 *Blueprint Phase 6*
