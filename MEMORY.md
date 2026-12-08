@@ -116,3 +116,8 @@ This file is the canonical running log of workspace state, changes, decisions, b
 - **Zero raw internals in UI:** Never leak snake_case tool/variable names, ALL_CAPS enum codes (`VERIFIED_COPYABLE`, `STAGED_PNL_REFUSE`), uncapped decimals/percentages, or cluttered stat parentheses into any user-facing screen.
 - **Strict-schema LLM pipeline:** Natural-language agent inputs are parsed by `gemini-2.5-flash` (fallback `gemini-2.5-flash-lite`) with `responseMimeType: "application/json"` + `responseSchema`, strictly validated server-side before hitting CoinGecko API, and synthesized into clean plain-English reasoning + follow-up actions.
 - **Permanent research reference:** `voucha-lab/handoffs/medalist-winners-research.md` holds the merged `medalist.build` + `2026_Hackathons_Census_2026_10_29.zip` winner analysis — refer back to it before every major feature decision.
+
+### Forward .sol SNS Resolution & Proactive Watchlist Guardian (Upgrade 2 — 2026-12-08)
+- Added `resolveSolDomainToAddress` and `resolveWalletOrDomain` in `@voucha/core` (`packages/core/src/identity.ts`, cached 24h) + expanded `KNOWN_KOL_WALLETS` with all 10 live-audited mainnet KOLs.
+- Forward `.sol` resolution now works across Web Agent (`POST /api/v1/agent/run`), REST API (`/api/audit/toly.sol`, `/api/v1/gate/toly.sol`), and Telegram `@thevouchabot` (DMs, groups, inline).
+- Built 24/7 Watchlist Guardian (`apps/web/src/lib/watchlist.ts`, `POST /api/internal/watchlist/check`, `apps/web/scripts/check-watchlist.mjs`, `voucha.sh --watch-check`, and `/watch`, `/unwatch`, `/watchlist` in `@thevouchabot`) pushing proactive Telegram alerts on verdict degradation or `>= 15%` real profit share drop.
