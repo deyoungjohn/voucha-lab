@@ -99,3 +99,9 @@ This file is the canonical running log of workspace state, changes, decisions, b
 ### Telegram `@thevouchabot` Integration (2026-12-08)
 - Added zero-extra-RAM Next.js webhook `POST /api/telegram/webhook` (`apps/web/src/app/api/telegram/webhook/route.ts`) + helper `apps/web/src/lib/telegram.ts` + `npm run telegram:setup --workspace=@voucha/web`.
 - Supports: (1) DM wallet & screenshot audits, (2) Group replies/tags (`@thevouchabot` or `/vouch` on a wallet or PnL screenshot), and (3) Inline `@thevouchabot <wallet>` in any personal chat or group with clickable `Open Full Proof on Voucha` button.
+
+### Pagination, No-Claim Screenshots & 100+ Leaderboard Seeder (2026-12-08)
+- Added BeUI-inspired spring `MotionPagination` (`apps/web/src/components/MotionPagination.tsx`) enforcing strict 10-row max across `/app`, `/app/leaderboard`, and `/app/copy-gate`.
+- Added `has_pnl_claim` / `noClaimDetected` handling in `/api/v1/audit/screenshot`, Web UI, and Telegram `@thevouchabot` so screenshots without PnL claims never trigger false claim reconciliation.
+- Disabled `Load Proof` (`/app/attestations`) and `Check Wallet` (`/app`) until a valid Solana address is entered.
+- Added `apps/web/scripts/seed-leaderboard-100.mjs` + `voucha.sh --seed-100` to discover and audit 100+ real active Solana mainnet traders into `apps/web/data/leaderboard.json`.

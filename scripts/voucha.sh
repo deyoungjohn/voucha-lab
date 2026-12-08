@@ -32,6 +32,7 @@ Flags:
   --status    Check systemd state, memory, disk, deployed commit, and HTTP health
   --backup    Download timestamped backup (.env, systemd, proxy, data) to $BACKUP_DIR
   --refresh   Run a staggered live leaderboard refresh on $SSH_HOST (and install 6h timer)
+  --seed-100  Discover & audit 100+ active Solana mainnet traders into the leaderboard on $SSH_HOST
   --env       Upload local .env to $SSH_HOST and restart service
   --logs      Stream live journalctl logs for $SERVICE_NAME
   --restart   Restart $SERVICE_NAME on $SSH_HOST
@@ -436,6 +437,17 @@ case "${1:-}" in
   --status)  cmd_status ;;
   --backup)  cmd_backup ;;
   --refresh) cmd_refresh ;;
+  --seed-100)
+    ssh "$SSH_HOST" bash -s -- "$APP_PORT" << 'REMOTE_SEED'
+set -euo pipefail
+APP_PORT="$1"
+cd "$HOME/voucha"
+set -a
+[ -f "$HOME/voucha/.env" ] && . "$HOME/voucha/.env"
+set +a
+VOUCHA_LOCAL_URL="http://127.0.0.1:$APP_PORT" LEADERBOARD_TARGET="${LEADERBOARD_TARGET:-100}" node "$HOME/voucha/apps/web/scripts/seed-leaderboard-100.mjs"
+REMOTE_SEED
+    ;;
   --env)
     if [ "${2:-}" = "set" ] && [ -n "${3:-}" ]; then
       shift 2
