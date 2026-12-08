@@ -105,3 +105,8 @@ This file is the canonical running log of workspace state, changes, decisions, b
 - Added `has_pnl_claim` / `noClaimDetected` handling in `/api/v1/audit/screenshot`, Web UI, and Telegram `@thevouchabot` so screenshots without PnL claims never trigger false claim reconciliation.
 - Disabled `Load Proof` (`/app/attestations`) and `Check Wallet` (`/app`) until a valid Solana address is entered.
 - Added `apps/web/scripts/seed-leaderboard-100.mjs` + `voucha.sh --seed-100` to discover and audit 100+ real active Solana mainnet traders into `apps/web/data/leaderboard.json`.
+
+### Voucha Agent Console Reframe (Upgrade 1 & 3 — 2026-12-08)
+- Repositioned `/app` for **AI Agents with CoinGecko Data** based on `medalist.build` + `2026_Hackathons_Census_2026_10_29.zip` research.
+- Added `POST /api/v1/agent/run` with natural-language intent parsing, 5-step investigative tool trace, grounded Gemini/Gemma decision memo (zero hallucinated figures), and live bounded Jupiter quote on `ALLOW` (or verifiable refusal receipt on `BLOCK`).
+- Reordered sidebar around the autonomous agent lifecycle (`Voucha Agent` -> `Copy-Trade Gate` -> `Monitored Wallets` -> `Onchain Proofs` -> `MCP & x402 API`), surfaced the confirmed Mainnet `\$0.01 USDC` x402 tx on `/app/copy-gate`, and displayed `Data by CoinGecko API` across all app screens.
