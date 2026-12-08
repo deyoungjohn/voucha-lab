@@ -110,3 +110,9 @@ This file is the canonical running log of workspace state, changes, decisions, b
 - Repositioned `/app` for **AI Agents with CoinGecko Data** based on `medalist.build` + `2026_Hackathons_Census_2026_10_29.zip` research.
 - Added `POST /api/v1/agent/run` with natural-language intent parsing, 5-step investigative tool trace, grounded Gemini/Gemma decision memo (zero hallucinated figures), and live bounded Jupiter quote on `ALLOW` (or verifiable refusal receipt on `BLOCK`).
 - Reordered sidebar around the autonomous agent lifecycle (`Voucha Agent` -> `Copy-Trade Gate` -> `Monitored Wallets` -> `Onchain Proofs` -> `MCP & x402 API`), surfaced the confirmed Mainnet `\$0.01 USDC` x402 tx on `/app/copy-gate`, and displayed `Data by CoinGecko API` across all app screens.
+
+### Hard Engineering & Product Standards (User Directive — 2026-12-08)
+- **Never optimize for the happy/easy path.** Do not cut corners, avoid real LLM/API costs, or shy away from hard tasks — tackle complex requirements head-on with real end-to-end execution.
+- **Zero raw internals in UI:** Never leak snake_case tool/variable names, ALL_CAPS enum codes (`VERIFIED_COPYABLE`, `STAGED_PNL_REFUSE`), uncapped decimals/percentages, or cluttered stat parentheses into any user-facing screen.
+- **Strict-schema LLM pipeline:** Natural-language agent inputs are parsed by `gemini-2.5-flash` (fallback `gemini-2.5-flash-lite`) with `responseMimeType: "application/json"` + `responseSchema`, strictly validated server-side before hitting CoinGecko API, and synthesized into clean plain-English reasoning + follow-up actions.
+- **Permanent research reference:** `voucha-lab/handoffs/medalist-winners-research.md` holds the merged `medalist.build` + `2026_Hackathons_Census_2026_10_29.zip` winner analysis — refer back to it before every major feature decision.
