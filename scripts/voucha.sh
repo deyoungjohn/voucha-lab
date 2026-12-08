@@ -34,6 +34,8 @@ Flags:
   --refresh   Run a staggered live leaderboard refresh on $SSH_HOST (and install 6h timer)
   --seed-100  Discover & audit 100+ active Solana mainnet traders into the leaderboard on $SSH_HOST
   --watch-check Run proactive Watchlist Guardian check & send Telegram degradation alerts
+  --sync-kols   Sync 100-1000 real Solana KOL/SNS wallets into kol-registry.json on $SSH_HOST
+  --telegram-setup Register Telegram webhook & bot commands using ~/voucha/.env on $SSH_HOST
   --env       Upload local .env to $SSH_HOST and restart service
   --logs      Stream live journalctl logs for $SERVICE_NAME
   --restart   Restart $SERVICE_NAME on $SSH_HOST
@@ -372,6 +374,8 @@ STAGE="$(mktemp -d)"
 
 [ -f "$APP_DIR/.env" ] && cp "$APP_DIR/.env" "$STAGE/.env"
 [ -f "$APP_DIR/apps/web/data/leaderboard.json" ] && cp "$APP_DIR/apps/web/data/leaderboard.json" "$STAGE/leaderboard.json"
+[ -f "$APP_DIR/apps/web/data/watchlist.json" ] && cp "$APP_DIR/apps/web/data/watchlist.json" "$STAGE/watchlist.json"
+[ -f "$APP_DIR/apps/web/data/kol-registry.json" ] && cp "$APP_DIR/apps/web/data/kol-registry.json" "$STAGE/kol-registry.json"
 [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ] && cp "/etc/systemd/system/${SERVICE_NAME}.service" "$STAGE/${SERVICE_NAME}.service"
 [ -f "/etc/caddy/Caddyfile" ] && cp "/etc/caddy/Caddyfile" "$STAGE/Caddyfile"
 [ -f "/etc/nginx/sites-available/${SERVICE_NAME}" ] && cp "/etc/nginx/sites-available/${SERVICE_NAME}" "$STAGE/nginx-${SERVICE_NAME}.conf"
@@ -409,8 +413,10 @@ After=${SERVICE_NAME}.service
 Type=oneshot
 User=$USER
 WorkingDirectory=$APP_DIR/apps/web
+EnvironmentFile=$APP_DIR/.env
 Environment=VOUCHA_LOCAL_URL=http://127.0.0.1:$APP_PORT
 ExecStart=$NODE_BIN $APP_DIR/apps/web/scripts/refresh-leaderboard.mjs
+ExecStartPost=-$NODE_BIN $APP_DIR/apps/web/scripts/check-watchlist.mjs
 EOF
 
 sudo tee "/etc/systemd/system/${SERVICE_NAME}-refresh.timer" > /dev/null << EOF
@@ -439,6 +445,25 @@ case "${1:-}" in
   --status)  cmd_status ;;
   --backup)  cmd_backup ;;
   --refresh) cmd_refresh ;;
+  --telegram-setup)
+    ssh "$SSH_HOST" bash -s << 'REMOTE_TG'
+set -euo pipefail
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
+cd "$HOME/voucha"
+npm run telegram:setup
+REMOTE_TG
+    ;;
+  --sync-kols)
+    ssh "$SSH_HOST" bash -s -- "${KOL_TARGET:-500}" << 'REMOTE_KOLS'
+set -euo pipefail
+KOL_TARGET="$1"
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+[ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"
+cd "$HOME/voucha"
+KOL_TARGET="$KOL_TARGET" npm run kols:sync
+REMOTE_KOLS
+    ;;
   --watch-check)
     ssh "$SSH_HOST" bash -s -- "$APP_PORT" << 'REMOTE_WATCH'
 set -euo pipefail
