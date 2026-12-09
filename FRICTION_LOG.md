@@ -201,3 +201,10 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Symptom:** Typing `audit toly.sol with 0.05 sol` returned a conversational fallback saying `toly.sol` was not found in the registry.
 - **Root Cause:** `packages/core/src/identity.ts` only called `https://sns-sdk-proxy.bonfida.workers.dev/resolve/<domain>` without trying Bonfida's newer `https://sdk-proxy.sns.id` endpoint or caching `toly.sol` in `KNOWN_KOL_WALLETS`.
 - **Fix:** Added verified `toly.sol` (`86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY`) to `KNOWN_KOL_WALLETS` and added multi-endpoint SNS proxy failover (`sdk-proxy.sns.id` → `sns-sdk-proxy.bonfida.workers.dev`, 4s timeout each).
+
+### FL-029 — Completed Reasoning Trace Stayed Open, Reported `0 reasoning steps`, and Showed Glowing Blue Dot (2026-12-09)
+- **Repo / Component:** `voucha` / `apps/web/src/components/AgentActivity.tsx`, `apps/web/src/components/VouchaDashboard.tsx`, `apps/web/src/app/globals.css`
+- **Symptom:** After completing a wallet audit, the `AgentActivity` drawer stayed expanded by default, displayed `5 tool calls · 0 reasoning steps · 11s`, and showed a glowing blue `.beui-pulse-dot` while running.
+- **Root Cause:** (1) `AgentActivity` defaulted to `defaultOpen={true}` / `collapseOnComplete={false}` and `VouchaDashboard.tsx` explicitly passed `defaultOpen={true} collapseOnComplete={false}` on wallet audits; (2) `mapStepsToBeuiItems` mapped `copy_window` and `policy_action` to `"run"` (and `status === "blocked"` to `"blocked"`), so `items.filter(i => i.kind === "thinking" || i.kind === "message").length` evaluated to `0` on wallet audits.
+- **Fix:** Switched `AgentActivity` to `defaultOpen={false}` and `collapseOnComplete={true}`; mapped `copy_window` (`"thinking"`) and `policy_action` (`"message"`) as reasoning steps; replaced `.beui-pulse-dot` with BeUI `AgentProgress` (monochrome 3×3 animated glyph + shimmer label + live elapsed timer); and wired appending BeUI `AgentMessage` turns with a standard agent chatbox composer.
+- **Status:** Resolved in `feat/beui-agent-message-and-progress`.
