@@ -250,3 +250,15 @@ This file is the canonical running log of workspace state, changes, decisions, b
   - Removed the `Host: localhost` / `127.0.0.1` bypass on `POST /api/internal/watchlist/check`; now fails closed (`503` if neither `VOUCHA_INTERNAL_SECRET` nor `TELEGRAM_WEBHOOK_SECRET` is configured, `401` on missing/mismatched `x-voucha-internal-secret` via `crypto.timingSafeEqual`).
   - Made `POST /api/telegram/webhook` fail closed (`503` if `TELEGRAM_WEBHOOK_SECRET` is unset, `401` via `crypto.timingSafeEqual` on invalid `x-telegram-bot-api-secret-token`).
 - **Verification:** `npm run build --workspace=@voucha/solana`, `npm run typecheck` (0 errors), `npm run build --workspace=@voucha/web` (passed), `npm test` (52/52 passed, including new `verifyParsedX402Transaction` recency/signer tests), and 3/3 live HTTP security regression groups passed.
+
+### 2026-12-09 — Phase 4 Security Hardening: Security Headers, Host-Header Lock & Screenshot Limits (`FL-036`)
+- **Audit Findings Resolved:** Medium Findings **#8** (Host-header poisoning on Blink/x402 URLs & unbounded Vision LLM screenshot endpoint) and **#9** (Missing HTTP security headers, `x-powered-by` fingerprinting, and overbroad Blinks `PUT` CORS method).
+- **Security Headers & Narrowed Blinks CORS (`apps/web/next.config.mjs`, `packages/solana/src/blinks.ts`):**
+  - Disabled `poweredByHeader` (`poweredByHeader: false`) and added global `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy: camera=(), microphone=(), geolocation=()` headers.
+  - Narrowed `SOLANA_ACTIONS_CORS_HEADERS["Access-Control-Allow-Methods"]` from `"GET,POST,PUT,OPTIONS"` to `"GET,POST,OPTIONS"`.
+- **Canonical Origin Lock (`apps/web/src/lib/site-origin.ts`, `api/actions/voucha/[wallet]/route.ts`, `api/v1/gate/[wallet]/route.ts`, `api/audit/[wallet]/route.ts`):**
+  - Created `getCanonicalSiteOrigin()` backed strictly by `NEXT_PUBLIC_SITE_URL` (defaulting to `https://voucha.incepture.dev`), removing all reliance on untrusted `X-Forwarded-Host` / `X-Forwarded-Proto` headers for Blink action URLs and x402 resource links.
+- **Screenshot Endpoint Limits (`apps/web/src/app/api/v1/audit/screenshot/route.ts`):**
+  - Added strict MIME allowlist (`image/png`, `image/jpeg`, `image/webp`) validated on both `body.mimeType` and any embedded `data:` prefix (`400` on invalid MIME like `image/svg+xml`).
+  - Enforced 5 MB decoded payload cap (`413`), stripped caller-supplied `data:` prefixes before reconstructing `dataUrl` from the allowlisted MIME, and added a 10 req/min sliding-window per-IP/session rate limiter (`429` with `Retry-After`).
+- **Verification:** `npm run build --workspace=@voucha/solana`, `npm run typecheck` (0 errors), `npm run build --workspace=@voucha/web` (passed), `npm test` (52/52 passed), and 4/4 live HTTP security tests passed.
