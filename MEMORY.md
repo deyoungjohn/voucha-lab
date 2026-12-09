@@ -174,3 +174,16 @@ This file is the canonical running log of workspace state, changes, decisions, b
   - Added `apps/web/src/components/AgentMessage.tsx` modeled on `beui.dev/components/agents/message` (`MessageGroup`, `Message`, `MessageAvatar`, `MessageContent`, `MessageHeader`, `MessageBubble`, `MessageFooter`).
   - Refactored `VouchaDashboard.tsx` to maintain an appending `conversation: AgentTurn[]` thread where each prompt appends a user bubble and an assistant turn containing its collapsible `AgentActivity`, grounded verdict/response, comparison cards, executable CTAs (`Auto-Execute`, `Arm/Revoke Mandate`, `My Wallet`, `Auto-Anchor Refusal`, `My Wallet Proof`), and follow-up chips.
   - Rebuilt the prompt input into a standard agent chatbox (`textarea` in Inter font, `Enter` sends / `Shift+Enter` newline, `Run Agent` inside the input box, `Select a real Solana wallet...`, `Upload Screenshot`, and `Settings` cleanly below the input box).
+
+### 2026-12-09 — Anchored AI Chat Layout, Embedded Audit Stats, Tabbed Mobile-Responsive Settings & Atomic Write Fix
+- **Anchored Standard AI Chat (`VouchaDashboard.tsx`, `globals.css`):**
+  - Removed all stat cards, verdict banners, flags, token tables, and the scoped wallet panel from below the chat composer.
+  - Rebuilt `/app` as a full-height anchored AI chat workspace (`.voucha-chat-shell`): compact top bar with inline Agent Wallet status pill (`Balance · 24h left · Mandates · Settings →`), scrollable BeUI `MessageGroup` stream, and sticky bottom-anchored composer (`.voucha-chat-dock`) with `Run Agent` inside the input and `Select a real Solana wallet...`, `Upload Screenshot`, and `Settings` (`placement="up-left"`) anchored right below it.
+  - Embedded each wallet audit's 4-KPI stat strip, plain-English findings, collapsible `Top Tokens Checked` table, and action links (`Watch in Telegram`, `Technical Proof`, `Copy Link`) cleanly inside its assistant `MessageBubble`.
+- **Settings UX & Race-Condition Fixes (`AgentSettingsView.tsx`, `agent-settings.ts`, `FL-030`):**
+  - Replaced raw `<select>` for `fundAmountSol` with Liquid Glass `<GlassSelect />`.
+  - Fixed snappy/jumping sliders by using local optimistic slider drafts (`draftMaxPerTrade`, `draftMaxDaily`, `draftMinOrganic`) with 450ms debounced `PATCH` saves and request sequence gating (`patchSeqRef`).
+  - Fixed `ENOENT` rename crash in `writeJsonFileAtomic` (`apps/web/src/lib/agent-settings.ts`) by adding a per-filename promise mutex (`fileWriteLocks`) and a 6-byte random hex nonce to `.tmp` filenames.
+  - Grouped `/app/settings` into 4 mobile-responsive horizontal tabs (`Setup`, `Guardrails`, `Alerts`, `Audit Log`).
+- **Headless Chromium Mobile QA (`390×844`):**
+  - Verified `/app` and `/app/settings` (all tabs) in headless Chromium with `scrollW === innerW === 390` (zero horizontal overflow), single-line `Blocked by Policy` labels, all 4 tabs fitting on a single mobile row, and compact 2-row mobile chat toolbar.

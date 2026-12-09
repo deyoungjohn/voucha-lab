@@ -208,3 +208,10 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Root Cause:** (1) `AgentActivity` defaulted to `defaultOpen={true}` / `collapseOnComplete={false}` and `VouchaDashboard.tsx` explicitly passed `defaultOpen={true} collapseOnComplete={false}` on wallet audits; (2) `mapStepsToBeuiItems` mapped `copy_window` and `policy_action` to `"run"` (and `status === "blocked"` to `"blocked"`), so `items.filter(i => i.kind === "thinking" || i.kind === "message").length` evaluated to `0` on wallet audits.
 - **Fix:** Switched `AgentActivity` to `defaultOpen={false}` and `collapseOnComplete={true}`; mapped `copy_window` (`"thinking"`) and `policy_action` (`"message"`) as reasoning steps; replaced `.beui-pulse-dot` with BeUI `AgentProgress` (monochrome 3×3 animated glyph + shimmer label + live elapsed timer); and wired appending BeUI `AgentMessage` turns with a standard agent chatbox composer.
 - **Status:** Resolved in `feat/beui-agent-message-and-progress`.
+
+### FL-030 — `ENOENT` Atomic Rename Crash & Snappy Sliders on `/app/settings` (2026-12-09)
+- **Repo / Component:** `voucha` / `apps/web/src/lib/agent-settings.ts`, `apps/web/src/components/app-shell/AgentSettingsView.tsx`
+- **Symptom:** Dragging guardrail sliders on `/app/settings` caused sliders to snap backwards and threw `ENOENT: no such file or directory, rename '...agent-settings.json.<pid>.<ts>.tmp' -> '...agent-settings.json'`.
+- **Root Cause:** (1) `GlassRangeSlider` fired `PATCH /api/v1/agent/settings` on every raw `onChange` tick, causing overlapping responses to overwrite local state mid-drag; (2) `writeJsonFileAtomic` named temp files `${fullPath}.${process.pid}.${Date.now()}.tmp` without a random nonce or write lock, so two concurrent `PATCH` requests in the same millisecond collided on the exact same `.tmp` filename.
+- **Fix:** Added a per-filename promise write mutex (`fileWriteLocks`) + 6-byte random hex nonce in `writeJsonFileAtomic`, and switched `AgentSettingsView.tsx` sliders to local optimistic drafts with 450ms debounced `PATCH` saves and sequence-number response gating.
+- **Status:** Resolved in `feat/chat-layout-and-settings-tabs`.
