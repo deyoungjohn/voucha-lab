@@ -196,3 +196,8 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Root Cause:** (1) `planAgentIntent` only ran Bonfida SNS forward lookup when `.sol` was typed verbatim, missing bare SNS handles like `toly` -> `toly.sol`; (2) unresolved conversational prompts returned HTTP 400 instead of a grounded conversational response; (3) the UI used a static step list instead of BeUI's collapsible `AgentActivity` trace.
 - **Fix / Mitigation:** Added automatic `<handle>.sol` Bonfida SNS probing for bare names, added `answerGeneralAgentQuestion` (`kind: "chat_answer"`), raised Stage 2 synthesis richness (`temperature: 0.35` with top organic tokens), and wired in `apps/web/src/components/AgentActivity.tsx` (modeled on `beui.dev/components/agents/agent-activity`) for both live loading and completed runs.
 - **Status:** Resolved.
+
+### FL-028 — `toly.sol` Returned "Not in Registry" on Production (2026-12-08)
+- **Symptom:** Typing `audit toly.sol with 0.05 sol` returned a conversational fallback saying `toly.sol` was not found in the registry.
+- **Root Cause:** `packages/core/src/identity.ts` only called `https://sns-sdk-proxy.bonfida.workers.dev/resolve/<domain>` without trying Bonfida's newer `https://sdk-proxy.sns.id` endpoint or caching `toly.sol` in `KNOWN_KOL_WALLETS`.
+- **Fix:** Added verified `toly.sol` (`86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY`) to `KNOWN_KOL_WALLETS` and added multi-endpoint SNS proxy failover (`sdk-proxy.sns.id` → `sns-sdk-proxy.bonfida.workers.dev`, 4s timeout each).
