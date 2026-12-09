@@ -151,3 +151,11 @@ This file is the canonical running log of workspace state, changes, decisions, b
   - Wired real server-side enforcement into `/api/v1/agent/autonomous-execute` and `/api/v1/agent/wallet`, plus new endpoints: `GET/PATCH /api/v1/agent/settings`, `POST /api/v1/agent/settings/provision`, `POST /api/v1/agent/settings/revoke` (instant Pause / Resume / Emergency Revoke Signer), and `POST /api/v1/agent/settings/withdraw` (onchain SOL sweep back to owner wallet).
 - **UI (`/app/settings`, `AgentSettingsView.tsx`, `VouchaDashboard.tsx`):**
   - Added **Agent Settings** to the app sidebar (`nav.ts` + `icons.tsx`), 4-step `< 2-minute` Guided Setup flow, Trust Bar with live SOL balance + 24h Spend Meter + Mode Switch + Emergency Kill Switch, 1-click Phantom/Solflare wallet connect & vault funding (`solana-wallet-anchor.ts`), Active Copy Mandates table, and exportable Verifiable Audit Log.
+
+### 2026-12-08 — Privy Email / Google / Passkey Embedded Solana Wallets & TEE Delegation
+- **Client SDK (`@privy-io/react-auth@2.25.0`):**
+  - Added `apps/web/src/components/PrivyClientProvider.tsx` and wrapped `apps/web/src/app/app/layout.tsx` passing runtime `NEXT_PUBLIC_PRIVY_APP_ID` (gracefully passes through when unset so CI/local builds never crash).
+  - Built `apps/web/src/components/app-shell/PrivyOnboardingControl.tsx` wired into Step 1 and the Trust Bar of `/app/settings` (`AgentSettingsView.tsx`): provides 1-click **Sign In with Email / Passkey**, automatic non-custodial embedded Solana wallet creation (`createOnLogin: "all-users"`), **Approve Privy TEE Signer** (`delegateWallet({ address, chainType: "solana" })`), **Revoke Privy TEE** (`revokeWallets()`), and **Sign Out**.
+- **Server Sync (`POST /api/v1/agent/settings/privy`):**
+  - Persists the user's Privy embedded Solana wallet address, email label, and TEE delegation state into `AgentUserSettings` (`walletProvider: "privy_tee"`) and logs every link/delegate/revoke event in the verifiable audit log.
+  - Deploy note for `lightsail2`: after applying bundle, run `npm install --legacy-peer-deps` (or `voucha.sh --deploy`) and ensure `https://voucha.incepture.dev` is added to **Allowed Origins** in the Privy Dashboard (plus **Embedded Solana Wallets** & **Delegated Actions** enabled).
