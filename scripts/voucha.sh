@@ -36,6 +36,7 @@ Flags:
   --watch-check Run proactive Watchlist Guardian check & send Telegram degradation alerts
   --sync-kols   Sync 100-1000 real Solana KOL/SNS wallets into kol-registry.json on $SSH_HOST
   --telegram-setup Register Telegram webhook & bot commands using ~/voucha/.env on $SSH_HOST
+  --sync-agent-wallet Upload local ~/.voucha/agent-wallet.json to $SSH_HOST (chmod 600) & restart
   --env       Upload local .env to $SSH_HOST and restart service
   --logs      Stream live journalctl logs for $SERVICE_NAME
   --restart   Restart $SERVICE_NAME on $SSH_HOST
@@ -376,6 +377,8 @@ STAGE="$(mktemp -d)"
 [ -f "$APP_DIR/apps/web/data/leaderboard.json" ] && cp "$APP_DIR/apps/web/data/leaderboard.json" "$STAGE/leaderboard.json"
 [ -f "$APP_DIR/apps/web/data/watchlist.json" ] && cp "$APP_DIR/apps/web/data/watchlist.json" "$STAGE/watchlist.json"
 [ -f "$APP_DIR/apps/web/data/kol-registry.json" ] && cp "$APP_DIR/apps/web/data/kol-registry.json" "$STAGE/kol-registry.json"
+[ -f "$APP_DIR/apps/web/data/agent-mandates.json" ] && cp "$APP_DIR/apps/web/data/agent-mandates.json" "$STAGE/agent-mandates.json"
+[ -f "$APP_DIR/apps/web/data/agent-executions.json" ] && cp "$APP_DIR/apps/web/data/agent-executions.json" "$STAGE/agent-executions.json"
 [ -f "/etc/systemd/system/${SERVICE_NAME}.service" ] && cp "/etc/systemd/system/${SERVICE_NAME}.service" "$STAGE/${SERVICE_NAME}.service"
 [ -f "/etc/caddy/Caddyfile" ] && cp "/etc/caddy/Caddyfile" "$STAGE/Caddyfile"
 [ -f "/etc/nginx/sites-available/${SERVICE_NAME}" ] && cp "/etc/nginx/sites-available/${SERVICE_NAME}" "$STAGE/nginx-${SERVICE_NAME}.conf"
@@ -445,6 +448,18 @@ case "${1:-}" in
   --status)  cmd_status ;;
   --backup)  cmd_backup ;;
   --refresh) cmd_refresh ;;
+  --sync-agent-wallet)
+    LOCAL_KEYPAIR="${VOUCHA_AGENT_KEYPAIR_PATH:-$HOME/.voucha/agent-wallet.json}"
+    if [ ! -f "$LOCAL_KEYPAIR" ]; then
+      echo "[agent-wallet] Missing $LOCAL_KEYPAIR. Create it first with: npm run wallet:create --workspace=@voucha/copy-gate-bot" >&2
+      exit 1
+    fi
+    echo "[agent-wallet] Uploading $LOCAL_KEYPAIR -> $SSH_HOST:~/.voucha/agent-wallet.json (chmod 600)..."
+    ssh "$SSH_HOST" "mkdir -p ~/.voucha && chmod 700 ~/.voucha"
+    scp -q "$LOCAL_KEYPAIR" "$SSH_HOST:~/.voucha/agent-wallet.json"
+    ssh "$SSH_HOST" "chmod 600 ~/.voucha/agent-wallet.json && sudo systemctl restart ${SERVICE_NAME}"
+    echo "[agent-wallet] Synced & restarted ${SERVICE_NAME}."
+    ;;
   --telegram-setup)
     ssh "$SSH_HOST" bash -s << 'REMOTE_TG'
 set -euo pipefail

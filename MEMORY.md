@@ -133,3 +133,12 @@ This file is the canonical running log of workspace state, changes, decisions, b
 - Added automatic Bonfida `.sol` SNS probing for bare handles extracted from natural-language prompts (so `"who is toly"` resolves `toly.sol` automatically without requiring the `.sol` suffix).
 - Replaced the blunt HTTP 400 error on non-wallet prompts with `answerGeneralAgentQuestion` (`kind: "chat_answer"`), allowing Voucha Agent to respond conversationally with grounded capabilities + clickable follow-ups and a BeUI trace when no wallet matches.
 - Upgraded Stage 2 synthesis (`temperature: 0.35`) to highlight top organic winning tokens, hold style, and stripped transfers for profile queries like `"who is naruza"`.
+
+### Scoped Autonomous Solana Agent Wallet & Mandate Action Layer (2026-12-08)
+- Closed the final **Act** loop for the **AI Agents with CoinGecko Data** track (Research -> Monitor -> Decide -> Act):
+  - Created `apps/web/src/lib/agent-wallet.ts` loading the scoped Solana keypair (`VOUCHA_AGENT_SECRET_KEY_JSON`, `VOUCHA_AGENT_KEYPAIR_PATH`, or `~/.voucha/agent-wallet.json`) with hard non-bypassable server-side caps (`<= 0.02 SOL/trade`, `<= 0.05 SOL/24h rolling`, `VERIFIED_COPYABLE` + `ALLOW` required).
+  - Added `GET /api/v1/agent/wallet`, `POST /api/v1/agent/autonomous-execute` (server-gated autonomous Jupiter v6 Mainnet swap or Memo v2 onchain anchor via pure HTTP confirmation polling), and `GET/POST /api/v1/agent/mandates` (arm/revoke scoped copy-trade mandates).
+  - Wired autonomous mandate revocation into `POST /api/internal/watchlist/check`: when a mandated trader degrades, Voucha autonomously revokes the mandate, anchors a `VOUCHA:REVOKE` Memo v2 tx onchain, logs the action in `agent-executions.json`, and notifies Telegram.
+  - Added **Auto-Execute (0.005 SOL)**, **Arm/Revoke Mandate**, **Auto-Anchor Refusal (Agent)**, and the **Scoped Autonomous Agent Wallet** status/ledger panel in `VouchaDashboard.tsx`.
+  - Switched `.input` in `globals.css` from monospace to Inter (`var(--font-sans)`) and removed row icons from `AgentActivity` reasoning trace per user directive.
+  - Added `voucha.sh --sync-agent-wallet` to securely push `~/.voucha/agent-wallet.json` (`chmod 600`) to `lightsail2`.
