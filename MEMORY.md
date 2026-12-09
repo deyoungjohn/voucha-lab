@@ -198,3 +198,17 @@ This file is the canonical running log of workspace state, changes, decisions, b
 - **Headless Chromium CDP QA Verified:**
   - `/app` (`1280×800`): `Select a real Solana wallet...` opened upward (`data-side="top"`, `menu.top=376`, `menu.bottom=730 <= trigger.top=738`, `fitsViewport: true`).
   - `/app/settings` (`1280×800` & `390×844`): `.settings-auth-gate` rendered cleanly with zero mobile overflow (`390 === 390`), and unauthenticated `PATCH /api/v1/agent/settings` returned HTTP `401`.
+
+### 2026-12-09 — Hard Settings Auth Wall, 2dp SOL, 1.00 SOL Beta Cap & BeUI Stepped SOL/USDC Amount Control (`FL-032`)
+- **Hard Auth Wall Across Frontend + All 5 Backend Mutation Routes:**
+  - Stopped `getUserAgentSettings` from auto-writing anonymous cookie records into `data/agent-settings.json` on `GET`.
+  - Added shared `hasConnectedPersistentIdentity(settings)` helper in `apps/web/src/lib/agent-settings.ts` and enforced HTTP `401` across all 5 mutation routes (`PATCH /api/v1/agent/settings`, `POST /api/v1/agent/settings/provision`, `POST /api/v1/agent/settings/revoke`, `POST /api/v1/agent/settings/withdraw`, `POST /api/v1/agent/mandates`) when neither Privy Sign-In nor Telegram (`@thevouchabot`) is linked.
+  - Replaced the soft banner in `AgentSettingsView.tsx` with a full `.settings-auth-wall` that completely hides/blocks vault controls, mode toggles, `Activate Agent`, `Fund`, `Withdraw`, and tabs until authenticated.
+  - Added `isValidPrivyAppId` validation + React `ErrorBoundary` in `PrivyClientProvider.tsx` so malformed/placeholder `NEXT_PUBLIC_PRIVY_APP_ID` values never crash `/app`.
+- **2dp SOL, 1.00 SOL Beta Hard Cap & BeUI Stepped SOL/USDC Input (`SteppedSolAmountInput.tsx`):**
+  - Capped all SOL displays to 2 decimal places (`0.00 SOL`) across `/app/settings` and `/app`.
+  - Enforced `BETA_MAX_SOL_ALLOWANCE = 1.0` (`1.00 SOL` hard beta cap) on both deposit amounts and guardrail caps (`maxPerTradeSol`, `maxDailySol`, mandates).
+  - Created `apps/web/src/components/SteppedSolAmountInput.tsx` with a numeric-only input box, inline `SOL | USDC` segmented tab (live CoinGecko SOL/USD conversion via `getLiveSolUsdPrice()`), and a BeUI-modeled stepped range slider (`0.05`, `0.10`, `0.25`, `0.50`, `0.75`, `1.00 SOL` ticks) directly underneath.
+- **Headless Chromium CDP QA Verified:**
+  - Confirmed all 5 unauthenticated mutation endpoints return HTTP `401`.
+  - Verified `.settings-auth-wall` renders with zero trust bar / activate button / fake banner while logged out, and unlocked settings show `0.00 SOL`, live SOL↔USDC conversion, and stepped ticks.
