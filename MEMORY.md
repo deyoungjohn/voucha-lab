@@ -212,3 +212,19 @@ This file is the canonical running log of workspace state, changes, decisions, b
 - **Headless Chromium CDP QA Verified:**
   - Confirmed all 5 unauthenticated mutation endpoints return HTTP `401`.
   - Verified `.settings-auth-wall` renders with zero trust bar / activate button / fake banner while logged out, and unlocked settings show `0.00 SOL`, live SOL↔USDC conversion, and stepped ticks.
+
+### 2026-12-09 — Phase 1 Security Hardening: Signed Sessions, Privy JWT Verification, Telegram Token Linking & Fail-Closed Vault (`FL-033`)
+- **Audit Findings Resolved:** Critical Findings **#1** (Unauthenticated Privy/Telegram identity linking), **#2** (Unauthenticated operator wallet fallback in `/autonomous-execute`), and **#3** (Unsigned `voucha_agent_uid` cookie, unrestricted withdraw destination, hardcoded vault encryption key fallback).
+- **HMAC-Signed Sessions & One-Time Telegram Link Tokens (`apps/web/src/lib/session.ts`):**
+  - Replaced raw `voucha_agent_uid` cookies with HMAC-SHA256 signed cookies (`<uid>.<sig>`) verified via `crypto.timingSafeEqual` against `VOUCHA_SESSION_SECRET` (fails closed if unset or `<32` chars).
+  - Added server-generated 15-minute single-use Telegram link tokens (`issueTelegramLinkToken`, `consumeTelegramLinkToken`) stored SHA-256 hashed in `data/telegram-link-tokens.json` with a per-file write lock.
+- **Server-Side Privy ES256 JWT Verification (`apps/web/src/lib/privy-server.ts`, `api/v1/agent/settings/privy/route.ts`, `PrivyOnboardingControl.tsx`):**
+  - Implemented zero-dependency ES256 JWT verification against Privy's live JWKS (`https://auth.privy.io/api/v1/apps/<appId>/jwks.json`, cached 15m, `dsaEncoding: "ieee-p1363"`), checking `alg`, `iss`, `aud`, `exp`, `nbf`.
+  - Fetches authoritative Solana wallet & `delegated` status from Privy's Server API (`https://auth.privy.io/api/v1/users/<sub>`) instead of trusting client-supplied `walletAddress` or `privyUserId`; stopped writing `privyEmail` into `outputSummary`.
+  - Updated `PrivyOnboardingControl.tsx` to send `Authorization: Bearer <getAccessToken()>` on `link`, `delegate`, and `revoke`.
+- **Fail-Closed Vault Encryption & Zero Operator Fallback (`apps/web/src/lib/agent-settings.ts`, `autonomous-execute/route.ts`, `withdraw/route.ts`, `telegram/webhook/route.ts`):**
+  - `deriveVaultEncryptionKey()` now throws if `VOUCHA_VAULT_ENCRYPTION_KEY` is unset or `<32` chars (removed `VOUCHA_INTERNAL_SECRET`, `COINGECKO_API_KEY`, and `"voucha-local-dev-vault-key-v1"` fallbacks).
+  - Removed `operator_fallback` from `getEffectiveSignerForUser()`; `POST /api/v1/agent/autonomous-execute` requires a verified signed session + connected identity (`401`), defaults to `"paper"` mode, and requires the user's own vault signer (`403`) for `"live"` mode.
+  - Restricted `POST /api/v1/agent/settings/withdraw` to `destinationAddress === currentSettings.connectedOwnerWallet` (`403` otherwise).
+  - Removed client-side `PATCH { telegramLinked: true }` bypass in `AgentSettingsView.tsx` and `settings/route.ts`; Telegram linking now occurs exclusively via `@thevouchabot` `/start link_<32-hex>` webhook redemption.
+- **Verification:** `npm run typecheck` (0 errors), `npm run build --workspace=@voucha/web` (passed), `npm test` (51/51 passed), and 5/5 live HTTP security regression tests passed against a production Next.js server.
