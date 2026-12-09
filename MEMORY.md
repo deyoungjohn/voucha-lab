@@ -187,3 +187,14 @@ This file is the canonical running log of workspace state, changes, decisions, b
   - Grouped `/app/settings` into 4 mobile-responsive horizontal tabs (`Setup`, `Guardrails`, `Alerts`, `Audit Log`).
 - **Headless Chromium Mobile QA (`390×844`):**
   - Verified `/app` and `/app/settings` (all tabs) in headless Chromium with `scrollW === innerW === 390` (zero horizontal overflow), single-line `Blocked by Policy` labels, all 4 tabs fitting on a single mobile row, and compact 2-row mobile chat toolbar.
+
+### 2026-12-09 — Position-Aware Liquid Glass Select & Real Settings Persistence Gate (`FL-031`)
+- **Position-Aware `<GlassSelect />` (`apps/web/src/components/liquid-glass/GlassSelect.tsx`, `globals.css`):**
+  - Added synchronous `computePlacement()` measuring `triggerRef.current.getBoundingClientRect()` against `window.innerHeight` and `window.innerWidth` **before** setting `open = true` (and on `resize` / `scroll`).
+  - Automatically flips upward (`.lg-select-menu-up` / `data-side="top"`, `top: auto !important; bottom: calc(100% + 8px) !important;`) when below-space is insufficient, aligns left/right inside horizontal bounds, and clamps `maxListHeight` so bottom-docked selects (like `Select a real Solana wallet...` on `/app`) never clip off the viewport.
+- **Real Settings Persistence Gate (`AgentSettingsView.tsx`, `PrivyOnboardingControl.tsx`, `api/v1/agent/settings/route.ts`):**
+  - Enforced server-side identity gating on `PATCH /api/v1/agent/settings`: returns HTTP `401` (`"Sign in with Email/Passkey or connect @thevouchabot on Telegram first to save persistent settings."`) unless `walletProvider === "privy_tee"` (with `agentPublicKey`) or `notifications.telegramLinked === true`.
+  - Added explicit `.settings-auth-gate` banner at the top of `/app/settings` presenting the only two real persistence paths (**Sign In with Email / Passkey** via Privy or **Connect via Telegram (`@thevouchabot`)**), locked all persistent settings controls (Paper/Live Mode, Fund/Withdraw, Activate/Revoke, Guardrails, Alerts) until connected, and added `showUnavailableHint` on `PrivyOnboardingControl` so missing `NEXT_PUBLIC_PRIVY_APP_ID` is surfaced clearly instead of silently hiding the button.
+- **Headless Chromium CDP QA Verified:**
+  - `/app` (`1280×800`): `Select a real Solana wallet...` opened upward (`data-side="top"`, `menu.top=376`, `menu.bottom=730 <= trigger.top=738`, `fitsViewport: true`).
+  - `/app/settings` (`1280×800` & `390×844`): `.settings-auth-gate` rendered cleanly with zero mobile overflow (`390 === 390`), and unauthenticated `PATCH /api/v1/agent/settings` returned HTTP `401`.
