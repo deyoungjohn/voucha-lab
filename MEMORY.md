@@ -262,3 +262,13 @@ This file is the canonical running log of workspace state, changes, decisions, b
   - Added strict MIME allowlist (`image/png`, `image/jpeg`, `image/webp`) validated on both `body.mimeType` and any embedded `data:` prefix (`400` on invalid MIME like `image/svg+xml`).
   - Enforced 5 MB decoded payload cap (`413`), stripped caller-supplied `data:` prefixes before reconstructing `dataUrl` from the allowlisted MIME, and added a 10 req/min sliding-window per-IP/session rate limiter (`429` with `Retry-After`).
 - **Verification:** `npm run build --workspace=@voucha/solana`, `npm run typecheck` (0 errors), `npm run build --workspace=@voucha/web` (passed), `npm test` (52/52 passed), and 4/4 live HTTP security tests passed.
+
+### 2026-12-09 — Phase 5 Security Hardening: Major Dependency CVE Upgrades (`FL-037`)
+- **Audit Finding Resolved:** Critical Finding **#4** (Vulnerable `next@14.2.21`, `@privy-io/react-auth@2.25.0`, `vitest@2.1.8`, and transitive production CVEs in `postcss`, `ws`, `zod`, `stream-json`, and `uuid`).
+- **Upgrades & Overrides (`package.json`, `apps/web/package.json`, `packages/mcp/package.json`, `package-lock.json`):**
+  - Upgraded `next` (`14.2.21` -> `15.5.29`, Node 18.18+ compatible), `@privy-io/react-auth` (`^2.25.0` -> `^3.53.0` + Solana peer deps `@solana/kit`, `@solana-program/{memo,system,token}`), `vitest` (`^2.1.8` -> `^3.2.7`), and `zod` (`^3.23.8` -> `^4.6.7`).
+  - Added root `overrides` (`postcss: ^8.5.34`, `ws: ^8.23.1`, `zod: ^4.6.7`, `stream-json: ^3.9.0`, `uuid: ^11.1.1`) and regenerated `package-lock.json` cleanly.
+- **Next.js 15 & Privy v3 Code Migrations:**
+  - Updated `apps/web/src/app/app/layout.tsx` to `await cookies()`, and updated dynamic route handlers (`api/actions/voucha/[wallet]`, `api/audit/[wallet]`, `api/v1/gate/[wallet]`) to `context: { params: Promise<{ wallet: string }> }`.
+  - Migrated `PrivyOnboardingControl.tsx` from removed `useSolanaWallets` to `@privy-io/react-auth/solana` (`useWallets`, `useCreateWallet`, `created?.wallet?.address`), and added `apps/web/node_modules` to `next.config.mjs` `webpack.resolve.modules` so hoisted Privy v3 resolves workspace-nested Solana peer deps.
+- **Verification:** `npm audit --omit=dev --audit-level=high` (`0` vulnerabilities, exit `0`), `npm audit --omit=dev` (`0` vulnerabilities), `npm run typecheck` (5/5 workspaces, 0 errors), `npm run build` (all 5 workspaces + 19 Next.js routes passed), `npm test` (52/52 passed on Vitest 3.2.7), and live `next start` smoke test passed on `/`, `/app`, `/app/settings`, `/api/v1/agent/settings`, `/api/v1/agent/wallet` (`401`), `/api/v1/gate/[wallet]`, and `/api/audit/[wallet]`.
