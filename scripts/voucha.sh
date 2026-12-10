@@ -57,6 +57,19 @@ find_local_env() {
 sync_env() {
   local found_env=""
   if found_env="$(find_local_env)"; then
+    local missing=()
+    for var in VOUCHA_SESSION_SECRET VOUCHA_VAULT_ENCRYPTION_KEY TELEGRAM_WEBHOOK_SECRET VOUCHA_INTERNAL_SECRET; do
+      local val
+      val="$(grep -E "^${var}=" "$found_env" | head -n1 | cut -d= -f2- | tr -d '"' | tr -d "'" || true)"
+      if [ -z "$val" ]; then
+        missing+=("$var")
+      fi
+    done
+    if [ "${#missing[@]}" -gt 0 ]; then
+      echo "[env] ABORTED: $found_env is missing required security secrets: ${missing[*]}" >&2
+      echo "[env] Add them to $found_env first (or pull from $SSH_HOST:~/voucha/.env) so --env does not wipe remote secrets." >&2
+      return 1
+    fi
     echo "[env] Uploading $found_env -> $SSH_HOST:~/voucha/.env (chmod 600)..."
     ssh "$SSH_HOST" "mkdir -p ~/voucha"
     scp -q "$found_env" "$SSH_HOST:~/voucha/.env"

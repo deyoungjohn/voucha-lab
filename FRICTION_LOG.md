@@ -288,3 +288,10 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Symptom:** Running `voucha.sh --update` after merging `fix/privy-solana-wallet-connectors` exited with `Killed` / `code 137` during `Linting and checking validity of types ...` because `voucha.service` remained running during `npm run build` without a `NODE_OPTIONS` heap cap.
 - **Fix:** Updated `cmd_update()` to stop `voucha.service` before building, run `NODE_OPTIONS="--max-old-space-size=1536" npm run build`, and unconditionally start `voucha.service` afterward (preserving non-zero build exit status). Verified via `bash -n scripts/voucha.sh`.
 - **Status:** Resolved in `fix/voucha-sh-oom-safe-build`.
+
+### FL-043 — Mobile Top Bar Leaking on Desktop & `/app/settings` Stuck Loading After `--env` Overwrote Secrets (2026-12-11)
+- **Repo / Component:** `voucha` (`apps/web/src/components/app-shell/{AppSidebar.tsx,AgentSettingsView.tsx}`), `voucha-lab` (`scripts/voucha.sh`)
+- **Symptom:** (1) The mobile top bar (`≡ | Voucha | ⚙`) appeared on desktop on every `/app/*` page; (2) `/app/settings` stayed stuck on `"Loading Agent Settings..."` indefinitely.
+- **Root Cause:** (1) Commit `b7a6f1a` dropped `<div className="shell-mobile-bar-wrap">` (which carries desktop `display: none`) and replaced `shell-desktop-aside`/`shell-floating-sidebar` with unstyled `shell-sidebar`; (2) `voucha.sh --env` uploaded a local `.env` missing `VOUCHA_SESSION_SECRET`, causing live `/api/v1/agent/settings` to return HTTP 500, and `AgentSettingsView.tsx` kept rendering `"Loading Agent Settings..."` whenever `!data`.
+- **Fix:** Restored `.shell-desktop-aside`, `.shell-floating-sidebar`, and `.shell-mobile-bar-wrap` in `AppSidebar.tsx`; updated `AgentSettingsView.tsx` to surface API errors with a Retry button; added a pre-upload check in `voucha.sh` `sync_env()` so `--env` refuses to overwrite remote secrets when local `.env` lacks them. Verified with 5/5 workspace `typecheck` and `bash -n`.
+- **Status:** Resolved in `fix/shell-mobile-bar-and-settings-error`.
