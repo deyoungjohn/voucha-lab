@@ -270,3 +270,9 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Symptom:** (1) The sidebar bottom pill showed static `Solana Mainnet / Data by CoinGecko API` instead of wallet connection status and sign-in/sign-out controls; (2) running `npm run leaderboard:seed100` immediately after `systemctl start voucha` exited with `fetch failed` (no server readiness wait) and exited early without re-scoring existing wallets when `existing.size >= 100`.
 - **Fix:** Replaced `NetworkStatusCard` with Privy-backed `WalletStatusCard` showing live connection state, address copy, Settings, and Sign Out; added `waitForLocalServer()` (20s retry) and `--rescore` (`RESCORE=1`) mode to `seed-leaderboard-100.mjs`. Verified `node --check`, 5/5 workspace `typecheck`, and Next.js build compile.
 - **Status:** Resolved in `fix/sidebar-wallet-pill-and-seed-retry`.
+
+### FL-040 — Google AI Studio Prepayment Block on Gemini API (2026-12-10)
+- **Repo / Component:** `voucha` / `apps/web/src/lib/agent-llm.ts`, `apps/web/src/app/api/v1/audit/screenshot/route.ts`
+- **Symptom:** Google AI Studio suspended direct `GEMINI_API_KEY` requests pending prepayment (`Complete prepayment to resume your Gemini API service`), blocking both autonomous agent LLM decisions and screenshot OCR calls that defaulted to Gemini first.
+- **Fix:** Promoted OpenRouter to primary in both `agent-llm.ts` (multi-model fallback chain with `OPENROUTER_AGENT_MODELS` override, HTTP `400` retry without `response_format`, plus optional `OPENAI_API_KEY` secondary) and `audit/screenshot/route.ts` (OpenRouter Vision Waves 1 & 2 before optional Wave 3). Demoted direct Google AI Studio to last-resort fallback and added `DISABLE_GEMINI_API=true` to bypass Gemini entirely. Verified via 5/5 workspace `npm run typecheck` (0 errors).
+- **Status:** Resolved in `feat/openrouter-primary-llm`.

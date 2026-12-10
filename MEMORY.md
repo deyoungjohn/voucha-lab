@@ -286,3 +286,15 @@ This file is the canonical running log of workspace state, changes, decisions, b
 - **Sidebar Bottom Pill (`apps/web/src/components/app-shell/AppSidebar.tsx`):** Replaced the static `Solana Mainnet` network card with an interactive `WalletStatusCard` wired to Privy (`usePrivy` + `@privy-io/react-auth/solana` `useWallets`). Displays muted `Connect Wallet / Not connected` (clicking triggers Privy login) when signed out, and green-dot shortened Solana address + account email when connected, with a popover offering 1-click copy address, `Settings`, `Sign Out`, and CoinGecko API attribution.
 - **Leaderboard Rescore Fix (`apps/web/scripts/seed-leaderboard-100.mjs`):** Added `waitForLocalServer()` (up to 20s startup retry against `127.0.0.1:41780` with cause diagnostics, fixing immediate `fetch failed` right after `systemctl start voucha`) and added `--rescore` / `RESCORE=1` mode so existing leaderboard wallets are re-audited under the calibrated Dual-Gate detector instead of exiting early when `existing.size >= 100`.
 - **Verification:** `node --check apps/web/scripts/seed-leaderboard-100.mjs`, `npm run typecheck` (5/5 workspaces, 0 errors), and Next.js 15.5.29 build compile + 19/19 static page generation passed.
+
+### 2026-12-10 — OpenRouter Primary LLM & Vision Swap + Leaderboard Rescore Confirmed (`FL-040`)
+- **Leaderboard Rescore Verified on `lightsail2`:** `RESCORE=1 npm run leaderboard:seed100` completed (`Re-scored=97, failed=3 | Safe to Copy: 47, Gated/Low Organic: 53`), shifting the live leaderboard from `18/83` to a calibrated `47/53` split under the updated Dual-Gate detector.
+- **Agent LLM Provider Swap (`apps/web/src/lib/agent-llm.ts`):**
+  - Promoted **OpenRouter** to primary (`DEFAULT_OPENROUTER_MODELS = ["meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen3-32b:free", "openai/gpt-4o-mini", "google/gemma-3-27b-it:free"]`, overridable via `OPENROUTER_AGENT_MODELS`).
+  - Added `callOpenAiCompatibleJson()` with automatic HTTP `400` retry without `response_format: { type: "json_object" }` so free-tier OpenRouter models that reject `response_format` still return valid parsed JSON.
+  - Added optional secondary OpenAI-compatible provider (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL`).
+  - Demoted direct Google AI Studio (`GEMINI_API_KEY`) to last-resort fallback and added `DISABLE_GEMINI_API=true` kill-switch to skip Gemini calls completely.
+- **Screenshot Vision OCR Swap (`apps/web/src/app/api/v1/audit/screenshot/route.ts`):**
+  - Promoted **OpenRouter Vision** to `Wave 1` (`nvidia/nemotron-3.5-super-vl:free` + `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`) and `Wave 2` (`google/gemma-4-26b-a4b-it:free` + `google/gemma-4-31b-it:free`).
+  - Demoted direct Google AI Studio (`GEMINI_API_KEY`) to `Wave 3` last resort, skipped whenever OpenRouter succeeds or `DISABLE_GEMINI_API=true`.
+- **Verification:** Clean copy in `/tmp/voucha-or-check`: `npm ci --no-fund`, `@voucha/{core,mcp,solana}` builds, and `npm run typecheck` (5/5 workspaces, 0 errors).
