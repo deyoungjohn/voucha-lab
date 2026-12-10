@@ -298,3 +298,10 @@ This file is the canonical running log of workspace state, changes, decisions, b
   - Promoted **OpenRouter Vision** to `Wave 1` (`nvidia/nemotron-3.5-super-vl:free` + `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`) and `Wave 2` (`google/gemma-4-26b-a4b-it:free` + `google/gemma-4-31b-it:free`).
   - Demoted direct Google AI Studio (`GEMINI_API_KEY`) to `Wave 3` last resort, skipped whenever OpenRouter succeeds or `DISABLE_GEMINI_API=true`.
 - **Verification:** Clean copy in `/tmp/voucha-or-check`: `npm ci --no-fund`, `@voucha/{core,mcp,solana}` builds, and `npm run typecheck` (5/5 workspaces, 0 errors).
+
+### 2026-12-10 — Privy Solana Wallet Detection & Prioritized Wallet List (`FL-041`)
+- **Solana External Wallet Connectors (`apps/web/src/components/PrivyClientProvider.tsx`):**
+  - Wired `toSolanaWalletConnectors({ shouldAutoConnect: true })` from `@privy-io/react-auth/solana` into `externalWallets.solana.connectors` (memoized via `useMemo`) so Privy detects installed Solana Wallet Standard browser extensions instead of redirecting users to wallet download pages.
+  - Set `appearance.walletList` to `["phantom", "solflare", "backpack", "jupiter", "detected_solana_wallets", "wallet_connect_qr_solana"]` and `showWalletLoginFirst: true`, prioritizing the top Solana wallets and any other detected browser extensions over the 153-wallet alphabetical WalletConnect list.
+- **Sidebar Connected Wallet Display (`apps/web/src/components/app-shell/AppSidebar.tsx`):** Updated `PrivyWalletStatusCard` to prefer the connected external Solana wallet (displaying `<WalletName> · Solana` + address) over the Privy embedded wallet when an external wallet is connected.
+- **Verification:** Clean copy in `/tmp/voucha-privy-check`: `npm ci --no-fund`, `@voucha/{core,mcp,solana}` builds, `npm run typecheck` (5/5 workspaces, 0 errors), and `npm run build --workspace=@voucha/web` (19/19 static pages passed).
