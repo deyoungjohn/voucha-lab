@@ -282,3 +282,9 @@ Log every bug, unexpected environment behavior, API discrepancy, or incorrect as
 - **Symptom:** Clicking Connect Wallet opened Privy's modal showing "Search through 153 wallets" sorted alphabetically (`1inch Wallet`, `AB Pay`, `Alicebob Wallet`, ...), failed to detect installed Solana browser extensions, and redirected users to wallet download pages.
 - **Fix:** Configured `externalWallets.solana.connectors` with `toSolanaWalletConnectors({ shouldAutoConnect: true })` from `@privy-io/react-auth/solana`, set `appearance.walletList` to `["phantom", "solflare", "backpack", "jupiter", "detected_solana_wallets", "wallet_connect_qr_solana"]` with `showWalletLoginFirst: true`, and updated `AppSidebar.tsx` to display the connected external Solana wallet name and address. Verified via 5/5 workspace `typecheck` and full Next.js 15.5.29 build (19/19 routes).
 - **Status:** Resolved in `fix/privy-solana-wallet-connectors`.
+
+### FL-042 — `voucha.sh --update` Hit OOM Exit 137 (`Killed`) During `next build` on `lightsail2` (2026-12-10)
+- **Repo / Component:** `voucha-lab` / `scripts/voucha.sh`
+- **Symptom:** Running `voucha.sh --update` after merging `fix/privy-solana-wallet-connectors` exited with `Killed` / `code 137` during `Linting and checking validity of types ...` because `voucha.service` remained running during `npm run build` without a `NODE_OPTIONS` heap cap.
+- **Fix:** Updated `cmd_update()` to stop `voucha.service` before building, run `NODE_OPTIONS="--max-old-space-size=1536" npm run build`, and unconditionally start `voucha.service` afterward (preserving non-zero build exit status). Verified via `bash -n scripts/voucha.sh`.
+- **Status:** Resolved in `fix/voucha-sh-oom-safe-build`.

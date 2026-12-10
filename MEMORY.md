@@ -305,3 +305,7 @@ This file is the canonical running log of workspace state, changes, decisions, b
   - Set `appearance.walletList` to `["phantom", "solflare", "backpack", "jupiter", "detected_solana_wallets", "wallet_connect_qr_solana"]` and `showWalletLoginFirst: true`, prioritizing the top Solana wallets and any other detected browser extensions over the 153-wallet alphabetical WalletConnect list.
 - **Sidebar Connected Wallet Display (`apps/web/src/components/app-shell/AppSidebar.tsx`):** Updated `PrivyWalletStatusCard` to prefer the connected external Solana wallet (displaying `<WalletName> · Solana` + address) over the Privy embedded wallet when an external wallet is connected.
 - **Verification:** Clean copy in `/tmp/voucha-privy-check`: `npm ci --no-fund`, `@voucha/{core,mcp,solana}` builds, `npm run typecheck` (5/5 workspaces, 0 errors), and `npm run build --workspace=@voucha/web` (19/19 static pages passed).
+
+### 2026-12-10 — OOM-Safe `voucha.sh --update` Build (`FL-042`)
+- **Ops Script Fix (`scripts/voucha.sh`):** Updated `cmd_update()` to stop `voucha.service` before running `NODE_OPTIONS="--max-old-space-size=1536" npm run build` and always restart `voucha.service` afterward (even on build failure), eliminating Linux OOM-killer exit `137` (`Killed` during Next.js 15 typecheck/lint) on `lightsail2`. Also added `NODE_OPTIONS="--max-old-space-size=1536"` to `cmd_deploy()`.
+- **Verification:** `bash -n scripts/voucha.sh` passed.

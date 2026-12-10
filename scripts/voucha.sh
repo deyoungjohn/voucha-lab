@@ -166,7 +166,7 @@ fi
 
 echo "[3/5] Installing dependencies & building..."
 npm ci
-npm run build
+NODE_OPTIONS="--max-old-space-size=1536" npm run build
 
 echo "[4/5] Installing systemd service ($SERVICE_NAME.service)..."
 NPX_BIN="$(command -v npx)"
@@ -307,8 +307,15 @@ else
   echo "[update] Dependencies unchanged — skipping npm ci."
 fi
 
-npm run build
-sudo systemctl restart "${SERVICE_NAME}"
+echo "[update] Stopping ${SERVICE_NAME} to free RAM for Next.js build..."
+sudo systemctl stop "${SERVICE_NAME}" || true
+build_status=0
+NODE_OPTIONS="--max-old-space-size=1536" npm run build || build_status=$?
+sudo systemctl start "${SERVICE_NAME}"
+if [ "$build_status" -ne 0 ]; then
+  echo "[update] Build failed (exit $build_status) — restarted ${SERVICE_NAME}." >&2
+  exit "$build_status"
+fi
 
 sleep 2
 for i in $(seq 1 20); do
